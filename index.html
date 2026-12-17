@@ -470,15 +470,21 @@ function saveGeoUI(){
 }
 function exportData(){var o={version:3,entries:load(),special:loadSp(),schedule:getSched(),geo:getGeo()};var b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download='VolpakTime_'+getToday()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},100);toast('Respaldo descargado')}
 function importData(){
-  var inp=document.createElement('input');inp.type='file';inp.accept='.json';
-  inp.onchange=function(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){
-    try{var imp=JSON.parse(e.target.result);if(typeof imp!=='object'||!imp){toast('Archivo no válido');return}
+  var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0';
+  document.body.appendChild(inp);
+  inp.onchange=function(ev){var f=ev.target.files[0];if(!f){inp.remove();return}var r=new FileReader();r.onload=function(e){
+    try{var imp=JSON.parse(e.target.result);if(typeof imp!=='object'||!imp){toast('Archivo no válido');inp.remove();return}
     var v2=imp.version>=2,ent=v2?imp.entries:imp,sp=v2?imp.special:{},sc=v2?imp.schedule:null,ge=(imp.version>=3)?imp.geo:null;
     var cur=load(),csp=loadSp(),c=0;
     for(var d in ent)if(Array.isArray(ent[d])){if(!cur[d])cur[d]=[];ent[d].forEach(function(en){if(en.tipo&&en.hora){var ne={id:en.id||Date.now()+'_'+Math.random().toString(36).slice(2,7),tipo:en.tipo,hora:en.hora,auto:en.auto||false};if(en.lugar)ne.lugar=en.lugar;cur[d].push(ne);c++}})}
     save(cur);if(sp){for(var k in sp)csp[k]=sp[k];saveSp(csp)}if(sc&&typeof sc.lj==='number')saveSched(sc);if(ge&&typeof ge.lat==='number')saveGeo(ge);
     toast(c+' registros importados');switchTab(currentTab);var ov=document.querySelector('.settings-ov');if(ov)ov.remove();
-    }catch(err){toast('Error: archivo no válido')}};r.readAsText(f)};inp.click();
+    }catch(err){toast('Error: archivo no válido')}
+    inp.remove()};
+    r.onerror=function(){toast('Error al leer archivo');inp.remove()};
+    r.readAsText(f)};
+  setTimeout(function(){inp.click()},100);
 }
 function clearAll(){confirmDlg('¿Borrar TODOS los registros?').then(function(ok){if(!ok)return;_data={};_special={};if(_storageOK){try{localStorage.removeItem(SK);localStorage.removeItem(SK_SP)}catch(e){}}toast('Registros eliminados');switchTab(currentTab);var ov=document.querySelector('.settings-ov');if(ov)ov.remove()})}
 
