@@ -48,15 +48,15 @@
     html,body{height:100%;height:100dvh}
     body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
     #app{display:flex;flex-direction:column;height:100%;max-width:500px;margin:0 auto}
-    header{flex-shrink:0;height:48px;padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;position:relative;background:#C8102E;color:#fff;font-size:17px;font-weight:800;letter-spacing:1.5px}
+    header{flex-shrink:0;min-height:48px;padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;position:relative;background:#C8102E;color:#fff;font-size:17px;font-weight:800;letter-spacing:1.5px}
     header em{font-style:normal;font-weight:400;opacity:.8}
-    .gear-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(255,255,255,.8);font-size:20px;cursor:pointer;padding:6px;margin-top:calc(env(safe-area-inset-top,0px)/2)}
+    .gear-btn{position:absolute;right:12px;bottom:0;height:48px;display:flex;align-items:center;background:none;border:none;color:rgba(255,255,255,.8);font-size:20px;cursor:pointer;padding:6px}
     .gear-btn:active{opacity:.6}
     .storage-warn{background:#fef3cd;color:#856404;padding:7px 16px;font-size:11px;text-align:center;font-weight:600;flex-shrink:0}
     @media(prefers-color-scheme:dark){.storage-warn{background:#423a1a;color:#fbbf24}}
     main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 16px)}
-    .tabs{position:fixed;bottom:0;left:0;right:0;height:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--border);display:flex;max-width:500px;margin:0 auto;z-index:100}
-    .tabs button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-dim);font-size:10px;font-weight:600;cursor:pointer;transition:color .15s}
+    .tabs{position:fixed;bottom:0;left:0;right:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--border);display:flex;max-width:500px;margin:0 auto;z-index:100}
+    .tabs button{flex:1;height:var(--tab-h);border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-dim);font-size:10px;font-weight:600;cursor:pointer;transition:color .15s}
     .tabs button.active{color:var(--primary)}
     .tabs .ico{font-size:20px;line-height:1}
     .view{display:none}.view.active{display:block}
@@ -454,7 +454,7 @@ function toggleSettings(){
     '<div class="s-row"><div class="s-icon">💾</div><div class="s-info"><div class="s-title">'+dot+'</div><div class="s-desc">'+desc+'</div></div></div>'+
     '<div class="s-row"><div class="s-icon">📊</div><div class="s-info"><div class="s-title">'+td+' días con registros</div><div class="s-desc">Datos almacenados</div></div></div>'+
     '<div class="s-row" style="flex-wrap:wrap"><div class="s-icon">⏰</div><div class="s-info"><div class="s-title">Jornada laboral</div><div class="s-desc">Horas objetivo por día</div><div class="sched-grid"><label>L-J</label><input type="time" id="sched-lj" value="'+m2t(sc.lj)+'"><label>V</label><input type="time" id="sched-v" value="'+m2t(sc.v)+'"></div></div><button class="s-btn" onclick="saveSchedUI()">Guardar</button></div>'+
-    '<div class="s-row" style="flex-wrap:wrap"><div class="s-icon">📍</div><div class="s-info"><div class="s-title">Ubicación Volpak</div><div class="s-desc">Coordenadas y radio de detección</div><div class="geo-cfg"><div class="geo-row"><label>Latitud</label><input type="number" step="0.0001" id="geo-lat" value="'+g.lat+'"></div><div class="geo-row"><label>Longitud</label><input type="number" step="0.0001" id="geo-lng" value="'+g.lng+'"></div><div class="geo-row"><label>Radio (m)</label><input type="number" step="50" id="geo-rad" value="'+g.radius+'"></div></div></div><button class="s-btn" onclick="saveGeoUI()">Guardar</button></div>'+
+    '<div class="s-row" style="flex-wrap:wrap"><div class="s-icon">📍</div><div class="s-info"><div class="s-title">Ubicación Volpak</div><div class="s-desc">Coordenadas y radio de detección</div><div class="geo-cfg"><div class="geo-row"><label>Latitud</label><input type="number" step="0.0001" id="geo-lat" value="'+g.lat+'"></div><div class="geo-row"><label>Longitud</label><input type="number" step="0.0001" id="geo-lng" value="'+g.lng+'"></div><div class="geo-row"><label>Radio (m)</label><input type="number" step="50" id="geo-rad" value="'+g.radius+'"></div></div><button class="s-btn" style="margin-top:8px;width:100%;text-align:center;background:var(--primary);color:#fff;border:none" onclick="useCurrentLocation()">📍 Usar mi ubicación actual</button><div id="geo-test-result" style="font-size:11px;color:var(--text-dim);margin-top:6px;text-align:center"></div></div></div><button class="s-btn" onclick="saveGeoUI()">Guardar</button></div>'+
     '<div class="s-row"><div class="s-icon">📥</div><div class="s-info"><div class="s-title">Exportar datos</div><div class="s-desc">Descarga JSON de respaldo</div></div><button class="s-btn" onclick="exportData()">Exportar</button></div>'+
     '<div class="s-row"><div class="s-icon">📤</div><div class="s-info"><div class="s-title">Importar datos</div><div class="s-desc">Restaurar desde JSON</div></div><button class="s-btn" onclick="importData()">Importar</button></div>'+
     '<div class="s-row"><div class="s-icon">🗑</div><div class="s-info"><div class="s-title">Borrar todo</div><div class="s-desc">Eliminar todos los registros</div></div><button class="s-btn danger" onclick="clearAll()">Borrar</button></div>'+
@@ -467,6 +467,20 @@ function saveGeoUI(){
   var lat=parseFloat(document.getElementById('geo-lat').value),lng=parseFloat(document.getElementById('geo-lng').value),rad=parseInt(document.getElementById('geo-rad').value);
   if(isNaN(lat)||isNaN(lng)||isNaN(rad)){toast('Valores no válidos');return}
   saveGeo({lat:lat,lng:lng,radius:rad});toast('Ubicación guardada');var ov=document.querySelector('.settings-ov');if(ov)ov.remove();
+}
+function useCurrentLocation(){
+  var el=document.getElementById('geo-test-result');
+  if(el)el.textContent='Obteniendo ubicación...';
+  getLocation().then(function(pos){
+    document.getElementById('geo-lat').value=pos.lat.toFixed(6);
+    document.getElementById('geo-lng').value=pos.lng.toFixed(6);
+    var g=getGeo(),dist=Math.round(haversine(pos.lat,pos.lng,g.lat,g.lng));
+    if(el)el.textContent='Tu posición: '+pos.lat.toFixed(6)+', '+pos.lng.toFixed(6)+' (precisión: '+Math.round(pos.acc)+'m, distancia actual a Volpak: '+dist+'m)';
+    toast('Coordenadas actualizadas');
+  }).catch(function(err){
+    if(el)el.textContent='Error: '+err;
+    toast('No se pudo obtener ubicación');
+  });
 }
 function exportData(){var o={version:3,entries:load(),special:loadSp(),schedule:getSched(),geo:getGeo()};var b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download='VolpakTime_'+getToday()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},100);toast('Respaldo descargado')}
 function importData(){
@@ -561,10 +575,12 @@ function ficharEntrada(){
   getLocation().then(function(pos){
     hideGeoLoading();
     if(_geoSkipped){askLugar(true);return}
-    var near=isNearVolpak(pos.lat,pos.lng);
+    var g=getGeo(),dist=Math.round(haversine(pos.lat,pos.lng,g.lat,g.lng));
+    var near=dist<=g.radius;
+    console.log('GEO: dist='+dist+'m, radius='+g.radius+'m, near='+near+', acc='+Math.round(pos.acc)+'m, pos='+pos.lat.toFixed(6)+','+pos.lng.toFixed(6)+', volpak='+g.lat+','+g.lng);
     if(near){
       addEnt(getToday(),'entrada',nowHM(),true,'volpak');
-      toast('🏢 Entrada en Volpak a las '+nowHM());
+      toast('🏢 Entrada en Volpak a las '+nowHM()+' ('+dist+'m)');
       renderFichar();
     }else{
       askLugar(false);
