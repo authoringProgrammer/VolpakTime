@@ -414,7 +414,6 @@ function showLugarDialog(isNear){
     if(isNear)h+='<button class="opt-volpak" data-l="volpak">🏢 Volpak</button>';
     h+='<button class="opt-tele" data-l="teletrabajo">🏠 Teletrabajo</button>';
     h+='<button class="opt-viaje" data-l="viaje">✈️ Viaje</button>';
-    if(!isNear)h+='<button class="opt-volpak" data-l="volpak">🏢 Volpak (forzar)</button>';
     h+='</div><button class="dlg-cancel" style="width:100%;padding:11px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text);font-size:14px;font-weight:700;cursor:pointer">Cancelar</button></div>';
     ov.innerHTML=h;
     document.body.appendChild(ov);
