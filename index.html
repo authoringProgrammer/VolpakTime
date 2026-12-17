@@ -48,7 +48,7 @@
     html,body{height:100%;height:100dvh}
     body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
     #app{display:flex;flex-direction:column;height:100%;max-width:500px;margin:0 auto}
-    header{flex-shrink:0;min-height:48px;padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;position:relative;background:#C8102E;color:#fff;font-size:17px;font-weight:800;letter-spacing:1.5px}
+    header{flex-shrink:0;height:calc(48px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;position:relative;background:#C8102E;color:#fff;font-size:17px;font-weight:800;letter-spacing:1.5px}
     header em{font-style:normal;font-weight:400;opacity:.8}
     .gear-btn{position:absolute;right:12px;bottom:0;height:48px;display:flex;align-items:center;background:none;border:none;color:rgba(255,255,255,.8);font-size:20px;cursor:pointer;padding:6px}
     .gear-btn:active{opacity:.6}
@@ -193,7 +193,8 @@
 
     #toast{position:fixed;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 16px);left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);padding:9px 20px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;transition:all .25s ease;z-index:200;white-space:nowrap;pointer-events:none}
     #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:300;padding:12px}
+    .overlay.settings-ov{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:env(safe-area-inset-bottom,0px)}
     .dialog{background:var(--surface);border-radius:var(--radius);padding:24px;max-width:300px;width:100%;text-align:center}
     .dialog p{font-size:15px;margin-bottom:16px;line-height:1.4}
     .dialog-btns{display:flex;gap:10px}
@@ -214,10 +215,14 @@
     .geo-spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .6s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
 
-    .settings-panel{background:var(--surface);border-radius:var(--radius);padding:20px;max-width:360px;width:100%;max-height:85vh;overflow-y:auto}
+    .settings-panel{background:var(--surface);border-radius:var(--radius);padding:20px;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
     .settings-panel h2{font-size:16px;margin-bottom:16px}
     .settings-panel .s-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
     .settings-panel .s-row:last-child{border-bottom:none}
+    .settings-panel .s-row.s-row-block{flex-direction:column;align-items:stretch}
+    .s-row-block .s-head{display:flex;align-items:center;gap:12px}
+    .s-row-block .s-body{padding-left:40px;margin-top:8px}
+    .s-row-block .s-actions{display:flex;gap:8px;margin-top:10px;padding-left:40px}
     .settings-panel .s-icon{font-size:20px;width:28px;text-align:center;flex-shrink:0}
     .settings-panel .s-info{flex:1}
     .settings-panel .s-title{font-size:14px;font-weight:600}
@@ -225,16 +230,17 @@
     .settings-panel .s-btn{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
     .settings-panel .s-btn:active{opacity:.7}
     .settings-panel .s-btn.danger{border-color:var(--danger);color:var(--danger)}
+    .settings-panel .s-btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
     .s-status{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
     .s-status.ok{background:var(--working)}.s-status.no{background:var(--danger)}
     .settings-close{display:block;width:100%;margin-top:16px;padding:11px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer}
-    .sched-grid{display:flex;gap:10px;margin-top:8px;align-items:center}
+    .sched-grid{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     .sched-grid label{font-size:12px;font-weight:700;color:var(--text-dim);min-width:28px}
-    .sched-grid input[type="time"]{padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--surface-alt);color:var(--text);-webkit-appearance:none;appearance:none;width:90px}
-    .geo-cfg{margin-top:8px}
-    .geo-cfg .geo-row{display:flex;gap:8px;margin-bottom:6px;align-items:center}
-    .geo-cfg .geo-row label{font-size:11px;font-weight:700;color:var(--text-dim);min-width:50px}
-    .geo-cfg .geo-row input{padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--surface-alt);color:var(--text);width:100px;-webkit-appearance:none;appearance:none}
+    .sched-grid input[type="time"]{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:15px;background:var(--surface-alt);color:var(--text);-webkit-appearance:none;appearance:none;width:100px}
+    .geo-cfg .geo-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+    .geo-cfg .geo-row label{font-size:12px;font-weight:700;color:var(--text-dim);min-width:55px}
+    .geo-cfg .geo-row input{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:15px;background:var(--surface-alt);color:var(--text);-webkit-appearance:none;appearance:none}
+    .geo-test-result{font-size:11px;color:var(--text-dim);margin-top:8px;line-height:1.4}
   </style>
 </head>
 <body>
@@ -450,15 +456,16 @@ function toggleSettings(){
   var dot=_storageOK?'<span class="s-status ok"></span>Persistente':'<span class="s-status no"></span>Solo en sesión';
   var desc=_storageOK?'Los datos se guardan entre sesiones':'Exporta antes de cerrar';
   var sc=getSched(),g=getGeo(),td=Object.keys(load()).length;
-  ov.innerHTML='<div class="settings-panel"><h2>Ajustes</h2>'+
-    '<div class="s-row"><div class="s-icon">💾</div><div class="s-info"><div class="s-title">'+dot+'</div><div class="s-desc">'+desc+'</div></div></div>'+
-    '<div class="s-row"><div class="s-icon">📊</div><div class="s-info"><div class="s-title">'+td+' días con registros</div><div class="s-desc">Datos almacenados</div></div></div>'+
-    '<div class="s-row" style="flex-wrap:wrap"><div class="s-icon">⏰</div><div class="s-info"><div class="s-title">Jornada laboral</div><div class="s-desc">Horas objetivo por día</div><div class="sched-grid"><label>L-J</label><input type="time" id="sched-lj" value="'+m2t(sc.lj)+'"><label>V</label><input type="time" id="sched-v" value="'+m2t(sc.v)+'"></div></div><button class="s-btn" onclick="saveSchedUI()">Guardar</button></div>'+
-    '<div class="s-row" style="flex-wrap:wrap"><div class="s-icon">📍</div><div class="s-info"><div class="s-title">Ubicación Volpak</div><div class="s-desc">Coordenadas y radio de detección</div><div class="geo-cfg"><div class="geo-row"><label>Latitud</label><input type="number" step="0.0001" id="geo-lat" value="'+g.lat+'"></div><div class="geo-row"><label>Longitud</label><input type="number" step="0.0001" id="geo-lng" value="'+g.lng+'"></div><div class="geo-row"><label>Radio (m)</label><input type="number" step="50" id="geo-rad" value="'+g.radius+'"></div></div><button class="s-btn" style="margin-top:8px;width:100%;text-align:center;background:var(--primary);color:#fff;border:none" onclick="useCurrentLocation()">📍 Usar mi ubicación actual</button><div id="geo-test-result" style="font-size:11px;color:var(--text-dim);margin-top:6px;text-align:center"></div></div></div><button class="s-btn" onclick="saveGeoUI()">Guardar</button></div>'+
-    '<div class="s-row"><div class="s-icon">📥</div><div class="s-info"><div class="s-title">Exportar datos</div><div class="s-desc">Descarga JSON de respaldo</div></div><button class="s-btn" onclick="exportData()">Exportar</button></div>'+
-    '<div class="s-row"><div class="s-icon">📤</div><div class="s-info"><div class="s-title">Importar datos</div><div class="s-desc">Restaurar desde JSON</div></div><button class="s-btn" onclick="importData()">Importar</button></div>'+
-    '<div class="s-row"><div class="s-icon">🗑</div><div class="s-info"><div class="s-title">Borrar todo</div><div class="s-desc">Eliminar todos los registros</div></div><button class="s-btn danger" onclick="clearAll()">Borrar</button></div>'+
-    '<button class="settings-close" onclick="toggleSettings()">Cerrar</button></div>';
+  var h='<div class="settings-panel"><h2>Ajustes</h2>';
+  h+='<div class="s-row"><div class="s-icon">💾</div><div class="s-info"><div class="s-title">'+dot+'</div><div class="s-desc">'+desc+'</div></div></div>';
+  h+='<div class="s-row"><div class="s-icon">📊</div><div class="s-info"><div class="s-title">'+td+' días con registros</div><div class="s-desc">Datos almacenados</div></div></div>';
+  h+='<div class="s-row s-row-block"><div class="s-head"><div class="s-icon">⏰</div><div class="s-info"><div class="s-title">Jornada laboral</div><div class="s-desc">Horas objetivo por día</div></div></div><div class="s-body"><div class="sched-grid"><label>L-J</label><input type="time" id="sched-lj" value="'+m2t(sc.lj)+'"><label>V</label><input type="time" id="sched-v" value="'+m2t(sc.v)+'"></div></div><div class="s-actions"><button class="s-btn" onclick="saveSchedUI()">Guardar</button></div></div>';
+  h+='<div class="s-row s-row-block"><div class="s-head"><div class="s-icon">📍</div><div class="s-info"><div class="s-title">Ubicación Volpak</div><div class="s-desc">Coordenadas y radio de detección</div></div></div><div class="s-body"><div class="geo-cfg"><div class="geo-row"><label>Latitud</label><input type="number" step="0.0001" id="geo-lat" value="'+g.lat+'"></div><div class="geo-row"><label>Longitud</label><input type="number" step="0.0001" id="geo-lng" value="'+g.lng+'"></div><div class="geo-row"><label>Radio (m)</label><input type="number" step="50" id="geo-rad" value="'+g.radius+'"></div></div><div id="geo-test-result" class="geo-test-result"></div></div><div class="s-actions"><button class="s-btn primary" onclick="useCurrentLocation()">📍 Usar mi ubicación</button><button class="s-btn" onclick="saveGeoUI()">Guardar</button></div></div>';
+  h+='<div class="s-row"><div class="s-icon">📥</div><div class="s-info"><div class="s-title">Exportar datos</div><div class="s-desc">Descarga JSON de respaldo</div></div><button class="s-btn" onclick="exportData()">Exportar</button></div>';
+  h+='<div class="s-row"><div class="s-icon">📤</div><div class="s-info"><div class="s-title">Importar datos</div><div class="s-desc">Restaurar desde JSON</div></div><button class="s-btn" onclick="importData()">Importar</button></div>';
+  h+='<div class="s-row"><div class="s-icon">🗑</div><div class="s-info"><div class="s-title">Borrar todo</div><div class="s-desc">Eliminar todos los registros</div></div><button class="s-btn danger" onclick="clearAll()">Borrar</button></div>';
+  h+='<button class="settings-close" onclick="toggleSettings()">Cerrar</button></div>';
+  ov.innerHTML=h;
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){if(ev.target===ov)ov.remove()});
 }
