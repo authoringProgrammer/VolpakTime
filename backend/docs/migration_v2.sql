@@ -172,6 +172,8 @@ ALTER TABLE special_days ADD CONSTRAINT uq_sd_user_date UNIQUE (user_id, day_dat
 -- ============================================
 -- 7. Recreate indexes
 -- ============================================
+DROP INDEX IF EXISTS idx_users_email;
+DROP INDEX IF EXISTS idx_users_role;
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_role ON users(role);
 CREATE INDEX idx_rt_user ON refresh_tokens(user_id);
