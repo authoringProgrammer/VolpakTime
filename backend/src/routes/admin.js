@@ -135,7 +135,6 @@ router.get('/dashboard', async (_req, res) => {
 
 router.get(
   '/geo-entries',
-  query('user_id').optional().isUUID(),
   query('from').optional().isDate(),
   query('to').optional().isDate(),
   async (req, res) => {
@@ -151,9 +150,17 @@ router.get(
                WHERE te.latitude IS NOT NULL`;
     const params = [];
 
-    if (req.query.user_id) {
-      params.push(req.query.user_id);
-      sql += ` AND te.user_id = $${params.length}`;
+    // Support multiple user_id query params
+    let userIds = req.query.user_id;
+    if (userIds) {
+      if (!Array.isArray(userIds)) userIds = [userIds];
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      userIds = userIds.filter(id => uuidRegex.test(id));
+      if (userIds.length) {
+        const placeholders = userIds.map((_, i) => `$${params.length + i + 1}`).join(',');
+        params.push(...userIds);
+        sql += ` AND te.user_id IN (${placeholders})`;
+      }
     }
     if (req.query.from) {
       params.push(req.query.from);

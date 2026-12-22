@@ -6,6 +6,7 @@ import { renderFichar } from './views/fichar.js';
 import { renderCal } from './views/calendario.js';
 import { renderRes } from './views/resumen.js';
 import { renderAdmin } from './views/admin.js';
+import { confirmDlg } from './components/dialogs.js';
 
 // ─── Routing ───
 
@@ -51,6 +52,8 @@ function renderAppShell() {
     </nav>`;
 
   document.getElementById('btn-logout').onclick = async () => {
+    const ok = await confirmDlg('¿Cerrar sesión?', 'Cerrar sesión', 'dlg-danger');
+    if (!ok) return;
     await apiLogout();
     state.user = null;
     init();

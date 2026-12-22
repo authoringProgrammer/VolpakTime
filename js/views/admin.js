@@ -327,14 +327,10 @@ async function renderMap() {
     try { state.adminUsers = await api('/admin/users'); } catch(e) {}
   }
 
-  const userOpts = state.adminUsers.filter(u => u.active).map(u =>
-    `<option value="${u.id}">${u.name} (${u.email})</option>`
-  ).join('');
-
   cont.innerHTML = `
     <div class="form-card" style="margin-bottom:14px">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-        <div class="fg"><label>Usuario</label><select id="map-user"><option value="">Todos</option>${userOpts}</select></div>
+        <div class="fg" style="flex:1;min-width:200px"><label>Usuarios</label><div id="map-user-picker"></div></div>
         <div class="fg"><label>Desde</label><input type="date" id="map-from"></div>
         <div class="fg"><label>Hasta</label><input type="date" id="map-to"></div>
         <button class="btn-add" id="map-filter">Filtrar</button>
@@ -343,6 +339,8 @@ async function renderMap() {
     <div id="map-container" style="height:400px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;background:var(--surface)"></div>
     <div id="map-summary" class="admin-card" style="margin-bottom:14px"></div>
     <div id="map-entries" class="admin-card"></div>`;
+
+  const mapUserPicker = renderUserPicker('map-user-picker', state.adminUsers);
 
   await loadLeaflet();
 
@@ -368,12 +366,12 @@ async function renderMap() {
   }
 
   async function loadMapData() {
-    const userId = document.getElementById('map-user').value;
+    const selectedUsers = mapUserPicker.getSelected();
     const from = document.getElementById('map-from').value;
     const to = document.getElementById('map-to').value;
 
     let url = '/admin/geo-entries?';
-    if (userId) url += `user_id=${userId}&`;
+    if (selectedUsers.length) url += selectedUsers.map(id => `user_id=${id}`).join('&') + '&';
     if (from) url += `from=${from}&`;
     if (to) url += `to=${to}&`;
 
@@ -464,8 +462,8 @@ async function renderMap() {
         clusterGroup.addLayer(marker);
         bounds.push([e.latitude, e.longitude]);
 
-        // Group by ~100m grid for location summary
-        const gridKey = (Math.round(e.latitude * 1000) / 1000) + ',' + (Math.round(e.longitude * 1000) / 1000);
+        // Group by ~200m grid for location summary
+        const gridKey = (Math.round(e.latitude / 0.002) * 0.002).toFixed(4) + ',' + (Math.round(e.longitude / 0.002) * 0.002).toFixed(4);
         if (!locationGroups[gridKey]) {
           locationGroups[gridKey] = { lat: e.latitude, lng: e.longitude, entries: [], users: new Set(), dates: new Set() };
         }
