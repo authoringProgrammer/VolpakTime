@@ -20,7 +20,7 @@ module.exports = {
   },
 
   cors: {
-    origin: process.env.CORS_ORIGIN || 'http://localhost:8080',
+    origin: process.env.CORS_ORIGIN || 'https://time.volpak.com',
   },
 
   rateLimit: {

@@ -19,6 +19,7 @@
       --danger:#dc2626;--border:#e5e7eb;
       --vac:#3b82f6;--vac-bg:#eff6ff;--vac-soft:#dbeafe;
       --fest:#d97706;--fest-bg:#fffbeb;--fest-soft:#fef3c7;
+      --baja:#ef4444;--baja-bg:#fef2f2;--baja-soft:#fecaca;
       --lugar-volpak:#059669;--lugar-tele:#7c3aed;--lugar-viaje:#0284c7;
       --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
       --radius:14px;--radius-sm:10px;
@@ -38,6 +39,7 @@
       --danger:#f87171;--border:#374151;
       --vac:#60a5fa;--vac-bg:rgba(59,130,246,.15);--vac-soft:rgba(59,130,246,.2);
       --fest:#fbbf24;--fest-bg:rgba(217,119,6,.15);--fest-soft:rgba(217,119,6,.25);
+      --baja:#f87171;--baja-bg:rgba(239,68,68,.15);--baja-soft:rgba(239,68,68,.2);
       --lugar-volpak:#34d399;--lugar-tele:#a78bfa;--lugar-viaje:#38bdf8;
       --shadow:0 1px 3px rgba(0,0,0,.2),0 4px 12px rgba(0,0,0,.15);
       color-scheme:dark;
@@ -48,10 +50,10 @@
     #app{display:flex;flex-direction:column;height:100%;max-width:500px;margin:0 auto}
     header{flex-shrink:0;height:48px;display:flex;align-items:center;justify-content:center;position:relative;background:#C8102E;color:#fff;font-size:17px;font-weight:800;letter-spacing:1.5px}
     header em{font-style:normal;font-weight:400;opacity:.8}
-    .gear-btn{position:absolute;right:12px;top:0;bottom:0;display:flex;align-items:center;background:none;border:none;color:rgba(255,255,255,.8);font-size:20px;cursor:pointer;padding:6px}
-    .gear-btn:active{opacity:.6}
-    .storage-warn{background:#fef3cd;color:#856404;padding:7px 16px;font-size:11px;text-align:center;font-weight:600;flex-shrink:0}
-    @media(prefers-color-scheme:dark){.storage-warn{background:#423a1a;color:#fbbf24}}
+    .header-btn{position:absolute;top:0;bottom:0;display:flex;align-items:center;background:none;border:none;color:rgba(255,255,255,.8);font-size:20px;cursor:pointer;padding:6px}
+    .header-btn:active{opacity:.6}
+    .gear-btn{right:12px}
+    .logout-btn{left:12px;font-size:14px}
     main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 16px)}
     .tabs{position:fixed;bottom:0;left:0;right:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--border);display:flex;max-width:500px;margin:0 auto;z-index:100}
     .tabs button{flex:1;height:var(--tab-h);border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-dim);font-size:10px;font-weight:600;cursor:pointer;transition:color .15s}
@@ -59,6 +61,34 @@
     .tabs .ico{font-size:20px;line-height:1}
     .view{display:none}.view.active{display:block}
 
+    /* Login */
+    .login-wrap{display:flex;align-items:center;justify-content:center;height:100%;padding:24px}
+    .login-card{background:var(--surface);border-radius:var(--radius);padding:32px 24px;max-width:360px;width:100%;box-shadow:var(--shadow);text-align:center}
+    .login-card h1{font-size:24px;color:var(--primary);margin-bottom:4px;letter-spacing:1px}
+    .login-card h1 em{font-style:normal;font-weight:400;opacity:.7}
+    .login-card .sub{font-size:13px;color:var(--text-dim);margin-bottom:24px}
+    .login-card .fg{margin-bottom:14px;text-align:left}
+    .login-card .fg label{display:block;font-size:12px;font-weight:700;color:var(--text-dim);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+    .login-card .fg input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:15px;background:var(--surface-alt);color:var(--text);-webkit-appearance:none}
+    .login-card .fg input:focus{outline:none;border-color:var(--primary)}
+    .login-btn{width:100%;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;cursor:pointer;margin-top:8px}
+    .login-btn:active{opacity:.85}
+    .login-btn:disabled{opacity:.5}
+    .login-error{color:var(--danger);font-size:13px;margin-top:12px;min-height:20px}
+
+    /* Consent */
+    .consent-wrap{display:flex;align-items:flex-start;justify-content:center;height:100%;padding:24px;overflow-y:auto}
+    .consent-card{background:var(--surface);border-radius:var(--radius);padding:24px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+    .consent-card h2{font-size:18px;margin-bottom:12px;text-align:center}
+    .consent-card p{font-size:13px;line-height:1.6;color:var(--text-dim);margin-bottom:10px}
+    .consent-card ul{font-size:13px;line-height:1.6;color:var(--text-dim);margin:0 0 12px 20px}
+    .consent-card .imp{font-weight:700;color:var(--text)}
+    .consent-btns{display:flex;gap:10px;margin-top:16px}
+    .consent-btns button{flex:1;padding:14px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer}
+    .consent-accept{background:var(--working);color:#fff}
+    .consent-reject{background:var(--surface-alt);color:var(--text);border:1px solid var(--border) !important}
+
+    /* Cards & common */
     .status-card{background:var(--surface);border-radius:var(--radius);padding:24px 20px 20px;text-align:center;box-shadow:var(--shadow);margin-bottom:16px}
     .badge{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
     .badge .dot{width:8px;height:8px;border-radius:50%}
@@ -67,6 +97,7 @@
     .st-break .badge{background:var(--on-break-bg);color:var(--on-break)}.st-break .dot{background:var(--on-break);animation:pulse 2s infinite}
     .st-done .badge{background:var(--done-bg);color:var(--done)}.st-done .dot{background:var(--done)}
     .st-off .badge{background:var(--idle-bg);color:var(--idle)}.st-off .dot{background:var(--idle)}
+    .st-trayecto .badge{background:var(--on-break-bg);color:var(--lugar-viaje)}.st-trayecto .dot{background:var(--lugar-viaje);animation:pulse 2s infinite}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
     .big-time{font-size:42px;font-weight:700;line-height:1.1;margin:10px 0 4px;font-family:var(--mono);font-variant-numeric:tabular-nums}
     .sub-time{font-size:13px;color:var(--text-dim)}
@@ -77,7 +108,7 @@
     .btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s,opacity .1s;text-transform:uppercase;letter-spacing:.5px;color:#fff}
     .btn:active{transform:scale(.97);opacity:.85}
     .btn:disabled{opacity:.5;pointer-events:none}
-    .btn-entrada{background:var(--working)}.btn-pausa{background:var(--on-break)}.btn-vuelta{background:#2563eb}.btn-salida{background:#374151}
+    .btn-entrada{background:var(--working)}.btn-pausa{background:var(--on-break)}.btn-vuelta{background:#2563eb}.btn-salida{background:#374151}.btn-trayecto{background:var(--lugar-viaje)}
     @media(prefers-color-scheme:dark){.btn-salida{background:#4b5563}}
     .btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
 
@@ -87,18 +118,18 @@
     .log-row{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border)}
     .log-row:last-child{border-bottom:none}
     .log-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-    .log-dot.entrada{background:var(--working)}.log-dot.pausa{background:var(--on-break)}.log-dot.vuelta{background:#2563eb}.log-dot.salida{background:var(--done)}
+    .log-dot.entrada{background:var(--working)}.log-dot.pausa{background:var(--on-break)}.log-dot.vuelta{background:#2563eb}.log-dot.salida{background:var(--done)}.log-dot.trayecto_inicio{background:var(--lugar-viaje)}.log-dot.trayecto_fin{background:var(--lugar-viaje)}
     .log-hora{font-family:var(--mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-width:48px}
     .log-tipo{font-size:14px;color:var(--text-dim);flex:1;display:flex;flex-direction:column;gap:1px}
     .log-lugar{font-size:10px;font-weight:700;letter-spacing:.3px}
-    .lugar-volpak{color:var(--lugar-volpak)}.lugar-teletrabajo{color:var(--lugar-tele)}.lugar-viaje{color:var(--lugar-viaje)}
+    .lugar-volpak,.lugar-oficina{color:var(--lugar-volpak)}.lugar-teletrabajo{color:var(--lugar-tele)}.lugar-viaje{color:var(--lugar-viaje)}
     .log-tag{font-size:9px;color:var(--text-dim);opacity:.5}
     .log-del{width:30px;height:30px;border:none;background:none;color:var(--danger);font-size:16px;cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.5;transition:opacity .15s;flex-shrink:0}
     .log-del:active{opacity:1}
     .log-empty{padding:20px;text-align:center;color:var(--text-dim);font-size:14px}
 
-    .day-stats{display:flex;gap:8px;margin-top:14px}
-    .day-stats .st{flex:1;background:var(--surface);border-radius:var(--radius-sm);padding:10px 8px;text-align:center;box-shadow:var(--shadow)}
+    .day-stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .day-stats .st{flex:1;min-width:calc(25% - 6px);background:var(--surface);border-radius:var(--radius-sm);padding:10px 8px;text-align:center;box-shadow:var(--shadow)}
     .st .sv{font-family:var(--mono);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
     .st .sl{font-size:10px;color:var(--text-dim);margin-top:2px;text-transform:uppercase;letter-spacing:.3px}
     .bal-pos{color:var(--working)}.bal-neg{color:var(--danger)}.bal-zero{color:var(--text-dim)}
@@ -129,36 +160,13 @@
     .cal-cell .dh{font-size:8px;font-family:var(--mono);color:var(--text-dim);margin-top:1px;line-height:1}
     .cal-cell.today{box-shadow:inset 0 0 0 2px var(--primary)}
     .cal-cell.wknd{opacity:.35}
-    .cal-cell.vac{background:var(--vac-soft)}
-    .cal-cell.vac .dn{color:var(--vac)}
-    .cal-cell.fest{background:var(--fest-soft)}
-    .cal-cell.fest .dn{color:var(--fest)}
+    .cal-cell.vac{background:var(--vac-soft)}.cal-cell.vac .dn{color:var(--vac)}
+    .cal-cell.fest{background:var(--fest-soft)}.cal-cell.fest .dn{color:var(--fest)}
+    .cal-cell.baja{background:var(--baja-soft)}.cal-cell.baja .dn{color:var(--baja)}
+    .cal-cell.viaje-day{background:rgba(2,132,199,.1)}.cal-cell.viaje-day .dn{color:var(--lugar-viaje)}
     .cal-cell.sel{background:var(--primary-soft)}
-    .cal-cell.msel{background:rgba(59,130,246,.12);box-shadow:inset 0 0 0 2px var(--vac)}
     .cal-cell.future{opacity:.5}
     .cal-cell .lugar-dot{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%}
-
-    .multi-toggle{display:block;width:100%;padding:10px;margin-bottom:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-weight:700;color:var(--text);cursor:pointer;text-align:center}
-    .multi-toggle:active{background:var(--surface-alt)}
-    .multi-toggle.on{border-color:var(--vac);color:var(--vac);background:var(--vac-bg)}
-
-    .multi-bar{background:var(--surface);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:14px}
-    .multi-count{font-size:13px;font-weight:700;text-align:center;margin-bottom:10px}
-    .multi-actions{display:flex;gap:8px}
-    .multi-btn{flex:1;padding:10px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);font-size:12px;font-weight:700;color:var(--text);cursor:pointer;text-align:center}
-    .multi-btn:active{opacity:.7}
-    .multi-btn.vac-btn{border-color:var(--vac);color:var(--vac);background:var(--vac-bg)}
-    .multi-btn.fest-btn{border-color:var(--fest);color:var(--fest);background:var(--fest-bg)}
-
-    .day-detail{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
-    .detail-head{font-size:15px;font-weight:700;margin-bottom:2px}
-    .detail-type{font-size:12px;color:var(--text-dim);margin-bottom:12px}
-    .mark-pills{display:flex;gap:6px;margin-bottom:14px}
-    .mark-pill{flex:1;padding:9px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text-dim);font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s}
-    .mark-pill:active{opacity:.8}
-    .mark-pill.active{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
-    .mark-pill.vac-active{border-color:var(--vac);color:var(--vac);background:var(--vac-bg)}
-    .mark-pill.fest-active{border-color:var(--fest);color:var(--fest);background:var(--fest-bg)}
 
     .period-tabs{display:flex;background:var(--surface);border-radius:var(--radius);padding:3px;margin-bottom:14px;box-shadow:var(--shadow)}
     .period-tabs button{flex:1;padding:9px;border:none;background:none;border-radius:11px;font-size:13px;font-weight:700;color:var(--text-dim);cursor:pointer;transition:all .2s}
@@ -182,8 +190,6 @@
     .chart-val{font-size:11px;font-family:var(--mono);font-variant-numeric:tabular-nums;width:44px;text-align:right;flex-shrink:0;color:var(--text-dim)}
     .chart-row.today .chart-label{color:var(--primary)}.chart-row.today .chart-val{color:var(--primary);font-weight:700}
     .chart-row.missed .chart-val{color:var(--danger)}
-    .copy-btn{display:block;width:100%;margin-top:14px;padding:11px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-weight:700;color:var(--text);cursor:pointer;text-align:center}
-    .copy-btn:active{background:var(--surface-alt)}
 
     .lugar-legend{display:flex;gap:12px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
     .lugar-legend span{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--text-dim)}
@@ -192,8 +198,7 @@
     #toast{position:fixed;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 16px);left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);padding:9px 20px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;transition:all .25s ease;z-index:200;white-space:nowrap;pointer-events:none}
     #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
     .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:300;padding:12px}
-    .overlay.settings-ov{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:env(safe-area-inset-bottom,0px)}
-    .dialog{background:var(--surface);border-radius:var(--radius);padding:24px;max-width:300px;width:100%;text-align:center}
+    .dialog{background:var(--surface);border-radius:var(--radius);padding:24px;max-width:340px;width:100%;text-align:center}
     .dialog p{font-size:15px;margin-bottom:16px;line-height:1.4}
     .dialog-btns{display:flex;gap:10px}
     .dialog-btns button{flex:1;padding:11px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer}
@@ -213,585 +218,874 @@
     .geo-spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .6s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
 
-    .settings-panel{background:var(--surface);border-radius:var(--radius);padding:20px;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-    .settings-panel h2{font-size:16px;margin-bottom:16px}
-    .settings-panel .s-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
-    .settings-panel .s-row:last-child{border-bottom:none}
-    .settings-panel .s-row.s-row-block{flex-direction:column;align-items:stretch}
-    .s-row-block .s-head{display:flex;align-items:center;gap:12px}
-    .s-row-block .s-body{padding-left:40px;margin-top:8px}
-    .s-row-block .s-actions{display:flex;gap:8px;margin-top:10px;padding-left:40px}
-    .settings-panel .s-icon{font-size:20px;width:28px;text-align:center;flex-shrink:0}
-    .settings-panel .s-info{flex:1}
-    .settings-panel .s-title{font-size:14px;font-weight:600}
-    .settings-panel .s-desc{font-size:11px;color:var(--text-dim);margin-top:1px}
-    .settings-panel .s-btn{padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-    .settings-panel .s-btn:active{opacity:.7}
-    .settings-panel .s-btn.danger{border-color:var(--danger);color:var(--danger)}
-    .settings-panel .s-btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
-    .s-status{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-    .s-status.ok{background:var(--working)}.s-status.no{background:var(--danger)}
-    .settings-close{display:block;width:100%;margin-top:16px;padding:11px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer}
-    .sched-grid{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-    .sched-grid label{font-size:12px;font-weight:700;color:var(--text-dim);min-width:28px}
-    .sched-grid input[type="time"]{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:15px;background:var(--surface-alt);color:var(--text);-webkit-appearance:none;appearance:none;width:100px}
-    .geo-cfg .geo-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
-    .geo-cfg .geo-row label{font-size:12px;font-weight:700;color:var(--text-dim);min-width:55px}
-    .geo-cfg .geo-row input{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:15px;background:var(--surface-alt);color:var(--text);-webkit-appearance:none;appearance:none}
-    .geo-test-result{font-size:11px;color:var(--text-dim);margin-top:8px;line-height:1.4}
+    /* Admin */
+    .admin-card{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+    .admin-card h3{font-size:14px;margin-bottom:12px}
+    .user-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+    .user-row:last-child{border-bottom:none}
+    .user-avatar{width:36px;height:36px;border-radius:50%;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);font-size:14px;flex-shrink:0}
+    .user-info{flex:1;min-width:0}
+    .user-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .user-email{font-size:11px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .user-role{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.5px}
+    .role-admin{background:var(--primary-soft);color:var(--primary)}
+    .role-worker{background:var(--working-bg);color:var(--working)}
+    .user-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .dash-status{font-size:11px;color:var(--text-dim);text-align:right;min-width:60px}
+    .trip-card{background:var(--surface);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:10px}
+    .trip-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+    .trip-client{font-size:15px;font-weight:700}
+    .trip-dates{font-size:11px;color:var(--text-dim)}
+    .trip-dest{font-size:13px;color:var(--text-dim);margin-bottom:4px}
+    .trip-detail{font-size:12px;color:var(--text-dim)}
+    .trip-actions{display:flex;gap:8px;margin-top:8px}
+    .trip-actions button{padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+
+    .form-card{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+    .form-card h3{font-size:15px;margin-bottom:16px}
+    .form-card .fg{margin-bottom:12px}
+    .form-card .fg input,.form-card .fg select{width:100%;padding:11px 12px}
+    .form-card .btn-submit{width:100%;padding:13px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+    .form-card .btn-submit:active{opacity:.85}
+    .form-card .btn-submit:disabled{opacity:.5}
   </style>
 </head>
 <body>
-<div id="app">
-  <header>VOLPAK<em>TIME</em><button class="gear-btn" onclick="toggleSettings()">⚙</button></header>
-  <div id="storage-warn" class="storage-warn" style="display:none">⚠ Almacenamiento no disponible. Exporta tus datos antes de cerrar.</div>
-  <main>
-    <section id="v-fichar" class="view active"></section>
-    <section id="v-cal" class="view"></section>
-    <section id="v-resumen" class="view"></section>
-  </main>
-  <nav class="tabs">
-    <button class="active" data-tab="fichar"><span class="ico">⏱</span>Fichar</button>
-    <button data-tab="cal"><span class="ico">📅</span>Calendario</button>
-    <button data-tab="resumen"><span class="ico">📊</span>Resumen</button>
-  </nav>
-</div>
+<div id="app"></div>
 <div id="toast"></div>
 
 <script>
-var SK='volpaktime_data',SK_SP='volpaktime_special',SK_SCHED='volpaktime_schedule',SK_TAB='volpaktime_tab',SK_GEO='volpaktime_geo';
-var TIPOS={entrada:'Entrada',pausa:'Pausa',vuelta:'Vuelta',salida:'Salida'};
-var LUGARES={volpak:{icon:'🏢',label:'Volpak',cls:'lugar-volpak'},teletrabajo:{icon:'🏠',label:'Teletrabajo',cls:'lugar-teletrabajo'},viaje:{icon:'✈️',label:'Viaje',cls:'lugar-viaje'}};
-var DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+// ═══════════════════════════════════════════
+// API CLIENT
+// ═══════════════════════════════════════════
+var API = '/api';
+var _tokens = null;
 
-var _data=null,_special=null,_schedule=null,_geo=null,_storageOK=false;
-(function(){try{localStorage.setItem('_vt','1');var v=localStorage.getItem('_vt');localStorage.removeItem('_vt');_storageOK=(v==='1')}catch(e){_storageOK=false}if(!_storageOK)document.getElementById('storage-warn').style.display='block'})();
+function saveTokens(t) { _tokens = t; try { localStorage.setItem('vt_tokens', JSON.stringify(t)); } catch(e) {} }
+function loadTokens() { if (_tokens) return _tokens; try { _tokens = JSON.parse(localStorage.getItem('vt_tokens')); } catch(e) {} return _tokens; }
+function clearTokens() { _tokens = null; try { localStorage.removeItem('vt_tokens'); } catch(e) {} }
 
-function _lk(k){if(_storageOK){try{return JSON.parse(localStorage.getItem(k))}catch(e){}}return null}
-function _sk(k,v){if(_storageOK){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}}
-function load(){if(_data!==null)return _data;_data=_lk(SK)||{};return _data}
-function save(d){_data=d;_sk(SK,d)}
-function loadSp(){if(_special!==null)return _special;_special=_lk(SK_SP)||{};return _special}
-function saveSp(d){_special=d;_sk(SK_SP,d)}
-function getSched(){if(_schedule!==null)return _schedule;_schedule=_lk(SK_SCHED);if(!_schedule||typeof _schedule.lj!=='number')_schedule={lj:510,v:360};return _schedule}
-function saveSched(s){_schedule=s;_sk(SK_SCHED,s)}
-function getSp(d){return loadSp()[d]||null}
-function setSp(d,t){var s=loadSp();if(t)s[d]=t;else delete s[d];saveSp(s)}
-function getGeo(){if(_geo!==null)return _geo;_geo=_lk(SK_GEO);if(!_geo||typeof _geo.lat!=='number')_geo={lat:41.5338,lng:2.1833,radius:300};return _geo}
-function saveGeo(g){_geo=g;_sk(SK_GEO,g)}
-
-function getToday(){return fmtD(new Date())}
-function fmtD(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-function parseD(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
-function pad(n){return String(n).padStart(2,'0')}
-function nowHM(){var n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes())}
-function t2m(s){var p=s.split(':');return(+p[0])*60+(+p[1])}
-function m2s(m){if(m<=0)return'0h 00m';return Math.floor(m/60)+'h '+pad(m%60)+'m'}
-function m2sh(m){if(m<=0)return'0:00';return Math.floor(m/60)+':'+pad(m%60)}
-function m2t(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
-
-function getEnt(date){var d=load();return(d[date]||[]).slice().sort(function(a,b){return a.hora.localeCompare(b.hora)})}
-function addEnt(date,tipo,hora,auto,lugar){var d=load();if(!d[date])d[date]=[];var e={id:Date.now()+'_'+Math.random().toString(36).slice(2,7),tipo:tipo,hora:hora,auto:!!auto};if(lugar)e.lugar=lugar;d[date].push(e);save(d)}
-function delEnt(date,id){var d=load();if(!d[date])return;d[date]=d[date].filter(function(e){return String(e.id)!==String(id)});if(!d[date].length)delete d[date];save(d)}
-
-function getStatus(date){
-  var e=getEnt(date);if(!e.length)return'idle';
-  var l=e[e.length-1];
-  if(l.tipo==='entrada'||l.tipo==='vuelta')return'working';
-  if(l.tipo==='pausa')return'break';
-  return'done';
-}
-
-function calcDay(date,live){
-  var ents=getEnt(date),gross=0,brk=0,sS=null,bS=null,wk=false,ob=false;
-  for(var i=0;i<ents.length;i++){
-    var e=ents[i],m=t2m(e.hora);
-    if(e.tipo==='entrada'){sS=m;wk=true;ob=false}
-    else if(e.tipo==='pausa'&&wk&&!ob){bS=m;ob=true}
-    else if(e.tipo==='vuelta'&&ob){brk+=m-bS;bS=null;ob=false}
-    else if(e.tipo==='salida'&&wk){if(ob){brk+=m-bS;bS=null;ob=false}gross+=m-sS;sS=null;wk=false}
-  }
-  if(wk&&live){var now=t2m(nowHM());if(ob)brk+=Math.max(0,now-bS);gross+=Math.max(0,now-sS)}
-  return{gross:gross,brk:brk,net:Math.max(0,gross-brk),working:wk,onBreak:ob,entries:ents};
-}
-
-function expMins(date){
-  if(date>getToday())return 0;
-  var sp=getSp(date);if(sp==='vacaciones'||sp==='festivo')return 0;
-  var dow=parseD(date).getDay();if(dow===0||dow===6)return 0;
-  var sc=getSched();return dow===5?sc.v:sc.lj;
-}
-
-function dayLabel(date){
-  var sp=getSp(date);
-  if(sp==='vacaciones')return'🏖 Vacaciones';
-  if(sp==='festivo')return'🎉 Festivo';
-  var dow=parseD(date).getDay();
-  if(dow===0||dow===6)return'Fin de semana';
-  return dow===5?'Viernes':'Laboral';
-}
-
-function getDayLugar(date){
-  var ents=getEnt(date);
-  for(var i=0;i<ents.length;i++){if(ents[i].tipo==='entrada'&&ents[i].lugar)return ents[i].lugar}
-  return null;
-}
-
-function lugarTag(e){
-  if(!e.lugar||!LUGARES[e.lugar])return'';
-  var l=LUGARES[e.lugar];
-  return'<span class="log-lugar '+l.cls+'">'+l.icon+' '+l.label+'</span>';
-}
-
-function lugarDotH(date){
-  var l=getDayLugar(date);
-  if(!l)return'';
-  var colors={volpak:'var(--lugar-volpak)',teletrabajo:'var(--lugar-tele)',viaje:'var(--lugar-viaje)'};
-  return'<span class="lugar-dot" style="background:'+colors[l]+'"></span>';
-}
-
-function nextTypes(date){
-  var e=getEnt(date);if(!e.length)return['entrada'];
-  var l=e[e.length-1];
-  if(l.tipo==='entrada'||l.tipo==='vuelta')return['pausa','salida'];
-  if(l.tipo==='pausa')return['vuelta'];
-  return['entrada'];
-}
-
-function periodBal(dates,excludeTodayExp){
-  var exp=0,act=0,td=getToday(),vc=0,ft=0,wd=0,lc={volpak:0,teletrabajo:0,viaje:0};
-  dates.forEach(function(d){
-    var sp=getSp(d);if(sp==='vacaciones')vc++;if(sp==='festivo')ft++;
-    if(!(excludeTodayExp&&d===td))exp+=expMins(d);
-    var s=calcDay(d,d===td);act+=s.net;if(s.net>0)wd++;
-    var dl=getDayLugar(d);if(dl)lc[dl]++;
+async function api(path, opts) {
+  opts = opts || {};
+  var headers = { 'Content-Type': 'application/json' };
+  var t = loadTokens();
+  if (t && t.access_token) headers['Authorization'] = 'Bearer ' + t.access_token;
+  var res = await fetch(API + path, {
+    method: opts.method || 'GET',
+    headers: headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
   });
-  return{exp:exp,act:act,diff:act-exp,vac:vc,fest:ft,days:wd,lugares:lc};
+  if (res.status === 401 && t && t.refresh_token) {
+    var refreshed = await refreshToken();
+    if (refreshed) return api(path, opts);
+    logout();
+    return null;
+  }
+  if (!res.ok) {
+    var err = await res.json().catch(function() { return { error: 'Error del servidor' }; });
+    throw err;
+  }
+  return res.json();
 }
 
-function fmtBal(d){if(d===0)return'±0h 00m';var s=d>0?'+':'-',a=Math.abs(d);return s+Math.floor(a/60)+'h '+pad(a%60)+'m'}
-function balC(d){return d>0?'bal-pos':d<0?'bal-neg':'bal-zero'}
-
-function getMonday(d){var dt=new Date(d);var dy=dt.getDay();dt.setDate(dt.getDate()-(dy===0?6:dy-1));return dt}
-function weekDates(off){var m=getMonday(new Date());m.setDate(m.getDate()+off*7);var o=[];for(var i=0;i<7;i++){var d=new Date(m);d.setDate(m.getDate()+i);o.push(fmtD(d))}return o}
-function monthInfo(off){var n=new Date(),dt=new Date(n.getFullYear(),n.getMonth()+off,1);var y=dt.getFullYear(),mo=dt.getMonth(),ds=new Date(y,mo+1,0).getDate();var o=[];for(var i=1;i<=ds;i++)o.push(fmtD(new Date(y,mo,i)));return{year:y,month:mo,dates:o,label:MESES[mo]+' '+y}}
-function rangeDates(f,t){var o=[],d=parseD(f),e=parseD(t);while(d<=e){o.push(fmtD(new Date(d)));d.setDate(d.getDate()+1)}return o}
-function fmtDD(s){var d=parseD(s);return DIAS[d.getDay()]+', '+d.getDate()+' '+MESES[d.getMonth()].slice(0,3)}
-function fmtDS(s){var d=parseD(s);return d.getDate()+' '+MESES[d.getMonth()].slice(0,3)}
-
-// ─── GEOLOCATION ───
-function haversine(lat1,lon1,lat2,lon2){
-  var R=6371000,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
-  var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
-  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+async function refreshToken() {
+  var t = loadTokens();
+  if (!t || !t.refresh_token) return false;
+  try {
+    var res = await fetch(API + '/auth/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: t.refresh_token })
+    });
+    if (!res.ok) return false;
+    var data = await res.json();
+    saveTokens({ access_token: data.access_token, refresh_token: data.refresh_token, user: t.user });
+    return true;
+  } catch(e) { return false; }
 }
 
-function getLocation(){
-  return new Promise(function(resolve,reject){
-    if(!navigator.geolocation){reject('no-geo');return}
-    var done=false;
-    var safety=setTimeout(function(){if(!done){done=true;reject('timeout')}},6000);
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+var TIPOS = { entrada: 'Entrada', pausa: 'Pausa', vuelta: 'Vuelta', salida: 'Salida', trayecto_inicio: 'Inicio trayecto', trayecto_fin: 'Fin trayecto' };
+var LUGARES = { oficina: { icon: '🏢', label: 'Volpak', cls: 'lugar-volpak' }, teletrabajo: { icon: '🏠', label: 'Teletrabajo', cls: 'lugar-teletrabajo' }, viaje: { icon: '✈️', label: 'Viaje', cls: 'lugar-viaje' } };
+var DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+function pad(n) { return String(n).padStart(2, '0'); }
+function getToday() { return fmtD(new Date()); }
+function fmtD(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parseD(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function nowHM() { var n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+function t2m(s) { if (!s) return 0; var p = s.split(':'); return (+p[0]) * 60 + (+p[1]); }
+function m2s(m) { if (m <= 0) return '0h 00m'; return Math.floor(m / 60) + 'h ' + pad(m % 60) + 'm'; }
+function m2sh(m) { if (m <= 0) return '0:00'; return Math.floor(m / 60) + ':' + pad(m % 60); }
+function fmtBal(d) { if (d === 0) return '±0h 00m'; var s = d > 0 ? '+' : '-', a = Math.abs(d); return s + Math.floor(a / 60) + 'h ' + pad(a % 60) + 'm'; }
+function balC(d) { return d > 0 ? 'bal-pos' : d < 0 ? 'bal-neg' : 'bal-zero'; }
+function fmtDD(s) { var d = parseD(s); return DIAS[d.getDay()] + ', ' + d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3); }
+function fmtDS(s) { var d = parseD(s); return d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3); }
+
+function haversine(lat1, lon1, lat2, lon2) {
+  var R = 6371000, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getLocation() {
+  return new Promise(function(resolve, reject) {
+    if (!navigator.geolocation) { reject('no-geo'); return; }
     navigator.geolocation.getCurrentPosition(
-      function(pos){if(done)return;done=true;clearTimeout(safety);resolve({lat:pos.coords.latitude,lng:pos.coords.longitude,acc:pos.coords.accuracy})},
-      function(err){if(done)return;done=true;clearTimeout(safety);reject(err.code===1?'denied':err.code===2?'unavailable':'timeout')},
-      {enableHighAccuracy:true,timeout:5000,maximumAge:60000}
+      function(pos) { resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy }); },
+      function(err) { reject(err.code === 1 ? 'denied' : 'unavailable'); },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
     );
   });
 }
 
-function isNearVolpak(lat,lng){
-  var g=getGeo();
-  return haversine(lat,lng,g.lat,g.lng)<=g.radius;
+var toastT = null;
+function toast(m) { var e = document.getElementById('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function() { e.classList.remove('show'); }, 2200); }
+
+function confirmDlg(msg, okLabel, okClass) {
+  return new Promise(function(resolve) {
+    var ov = document.createElement('div'); ov.className = 'overlay';
+    ov.innerHTML = '<div class="dialog"><p>' + msg + '</p><div class="dialog-btns"><button class="dlg-cancel">Cancelar</button><button class="' + (okClass || 'dlg-danger') + '">' + (okLabel || 'Eliminar') + '</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('.dlg-cancel').onclick = function() { ov.remove(); resolve(false); };
+    ov.querySelectorAll('.dialog-btns button')[1].onclick = function() { ov.remove(); resolve(true); };
+    ov.addEventListener('click', function(ev) { if (ev.target === ov) { ov.remove(); resolve(false); } });
+  });
 }
 
-function showLugarDialog(isNear){
-  return new Promise(function(resolve){
-    var ov=document.createElement('div');ov.className='overlay lugar-dialog';
-    var h='<div class="dialog"><p>📍 ¿Desde dónde trabajas hoy?</p><div class="lugar-opt">';
-    if(isNear)h+='<button class="opt-volpak" data-l="volpak">🏢 Volpak</button>';
-    h+='<button class="opt-tele" data-l="teletrabajo">🏠 Teletrabajo</button>';
-    h+='<button class="opt-viaje" data-l="viaje">✈️ Viaje</button>';
-    h+='</div><button class="dlg-cancel" style="width:100%;padding:11px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text);font-size:14px;font-weight:700;cursor:pointer">Cancelar</button></div>';
-    ov.innerHTML=h;
+function showLugarDialog(isNear) {
+  return new Promise(function(resolve) {
+    var ov = document.createElement('div'); ov.className = 'overlay lugar-dialog';
+    var h = '<div class="dialog"><p>📍 ¿Desde dónde trabajas hoy?</p><div class="lugar-opt">';
+    if (isNear) h += '<button class="opt-volpak" data-l="oficina">🏢 Volpak</button>';
+    h += '<button class="opt-tele" data-l="teletrabajo">🏠 Teletrabajo</button>';
+    h += '<button class="opt-viaje" data-l="viaje">✈️ Viaje</button>';
+    h += '</div><button class="dlg-cancel" style="width:100%;padding:11px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text);font-size:14px;font-weight:700;cursor:pointer">Cancelar</button></div>';
+    ov.innerHTML = h;
     document.body.appendChild(ov);
-    ov.querySelectorAll('[data-l]').forEach(function(btn){
-      btn.onclick=function(){ov.remove();resolve(btn.dataset.l)}
+    ov.querySelectorAll('[data-l]').forEach(function(btn) { btn.onclick = function() { ov.remove(); resolve(btn.dataset.l); }; });
+    ov.querySelector('.dlg-cancel').onclick = function() { ov.remove(); resolve(null); };
+    ov.addEventListener('click', function(ev) { if (ev.target === ov) { ov.remove(); resolve(null); } });
+  });
+}
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+var _user = null, _geoConfig = null, _schedule = null, _specialDays = {}, _trips = [];
+var currentTab = 'fichar', calOff = 0, calSel = null, resMode = 'month', weekOff = 0, monthOff = 0, rFrom = '', rTo = '';
+var adminTab = 'dashboard', adminUsers = [], adminSelUser = null;
+var timer = null, _todayEntries = [], _cachedEntries = {};
+
+// ═══════════════════════════════════════════
+// ENTRY HELPERS (work on _todayEntries / _cachedEntries)
+// ═══════════════════════════════════════════
+function getEntries(date) {
+  if (date === getToday()) return _todayEntries.slice().sort(function(a, b) { return a.time.localeCompare(b.time); });
+  return (_cachedEntries[date] || []).slice().sort(function(a, b) { return a.time.localeCompare(b.time); });
+}
+
+function calcDay(date, live) {
+  var ents = getEntries(date), gross = 0, brk = 0, tray = 0, sS = null, bS = null, tS = null, wk = false, ob = false, onTray = false;
+  for (var i = 0; i < ents.length; i++) {
+    var e = ents[i], m = t2m(e.time);
+    if (e.type === 'entrada') { sS = m; wk = true; ob = false; }
+    else if (e.type === 'pausa' && wk && !ob) { bS = m; ob = true; }
+    else if (e.type === 'vuelta' && ob) { brk += m - bS; bS = null; ob = false; }
+    else if (e.type === 'salida' && wk) { if (ob) { brk += m - bS; bS = null; ob = false; } gross += m - sS; sS = null; wk = false; }
+    else if (e.type === 'trayecto_inicio') { tS = m; onTray = true; }
+    else if (e.type === 'trayecto_fin' && onTray) { tray += m - tS; tS = null; onTray = false; }
+  }
+  if (wk && live) { var now = t2m(nowHM()); if (ob) brk += Math.max(0, now - bS); gross += Math.max(0, now - sS); }
+  if (onTray && live) { tray += Math.max(0, t2m(nowHM()) - tS); }
+  return { gross: gross, brk: brk, net: Math.max(0, gross - brk), trayecto: tray, working: wk, onBreak: ob, onTrayecto: onTray, entries: ents };
+}
+
+function getStatus(date) {
+  var e = getEntries(date); if (!e.length) return 'idle';
+  var l = e[e.length - 1];
+  if (l.type === 'trayecto_inicio') return 'trayecto';
+  if (l.type === 'entrada' || l.type === 'vuelta' || l.type === 'trayecto_fin') return 'working';
+  if (l.type === 'pausa') return 'break';
+  return 'done';
+}
+
+function expMins(date) {
+  if (date > getToday()) return 0;
+  var sp = _specialDays[date]; if (sp === 'vacaciones' || sp === 'festivo' || sp === 'baja') return 0;
+  var dow = parseD(date).getDay(); if (dow === 0 || dow === 6) return 0;
+  if (!_schedule) return 510;
+  return dow === 5 ? _schedule.fri_minutes : _schedule.mon_thu_minutes;
+}
+
+function getDayLugar(date) {
+  var ents = getEntries(date);
+  for (var i = 0; i < ents.length; i++) { if (ents[i].type === 'entrada' && ents[i].work_mode) return ents[i].work_mode; }
+  return null;
+}
+
+function lugarTag(e) {
+  if (!e.work_mode || !LUGARES[e.work_mode]) return '';
+  var l = LUGARES[e.work_mode];
+  return '<span class="log-lugar ' + l.cls + '">' + l.icon + ' ' + l.label + '</span>';
+}
+
+function nextTypes(date) {
+  var e = getEntries(date); if (!e.length) return ['entrada'];
+  var l = e[e.length - 1];
+  if (l.type === 'trayecto_inicio') return ['trayecto_fin'];
+  if (l.type === 'entrada' || l.type === 'vuelta' || l.type === 'trayecto_fin') return ['pausa', 'salida'];
+  if (l.type === 'pausa') return ['vuelta'];
+  return ['entrada'];
+}
+
+// ═══════════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════════
+function render() {
+  var t = loadTokens();
+  if (!t || !t.user) { renderLogin(); return; }
+  _user = t.user;
+  renderApp();
+}
+
+// ─── LOGIN ───
+function renderLogin() {
+  document.getElementById('app').innerHTML =
+    '<div class="login-wrap"><div class="login-card">' +
+    '<h1>VOLPAK<em>TIME</em></h1><div class="sub">Control horario</div>' +
+    '<div class="fg"><label>Email</label><input type="email" id="login-email" autocomplete="email"></div>' +
+    '<div class="fg"><label>Contraseña</label><input type="password" id="login-pass" autocomplete="current-password"></div>' +
+    '<button class="login-btn" id="login-btn" onclick="doLogin()">Iniciar sesión</button>' +
+    '<div class="login-error" id="login-error"></div>' +
+    '</div></div>';
+  var inp = document.getElementById('login-pass');
+  inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+}
+
+async function doLogin() {
+  var email = document.getElementById('login-email').value.trim();
+  var pass = document.getElementById('login-pass').value;
+  var errEl = document.getElementById('login-error');
+  var btn = document.getElementById('login-btn');
+  if (!email || !pass) { errEl.textContent = 'Introduce email y contraseña'; return; }
+  btn.disabled = true; errEl.textContent = '';
+  try {
+    var res = await fetch(API + '/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
     });
-    ov.querySelector('.dlg-cancel').onclick=function(){ov.remove();resolve(null)};
-    ov.addEventListener('click',function(ev){if(ev.target===ov){ov.remove();resolve(null)}});
+    var data = await res.json();
+    if (!res.ok) { errEl.textContent = data.error || 'Error de login'; btn.disabled = false; return; }
+    saveTokens({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+    _user = data.user;
+    await checkGeoConsent();
+  } catch (e) { errEl.textContent = 'Error de conexión'; btn.disabled = false; }
+}
+
+// ─── GEO CONSENT (LOPDGDD) ───
+async function checkGeoConsent() {
+  var consented = false;
+  try {
+    if (navigator.permissions) {
+      var perm = await navigator.permissions.query({ name: 'geolocation' });
+      consented = perm.state === 'granted';
+    }
+  } catch(e) {}
+  if (!consented) { renderConsent(); return; }
+  try { await api('/auth/geo-consent', { method: 'POST', body: { accepted: true } }); } catch(e) {}
+  await initApp();
+}
+
+function renderConsent() {
+  document.getElementById('app').innerHTML =
+    '<div class="consent-wrap"><div class="consent-card">' +
+    '<h2>📍 Uso de geolocalización</h2>' +
+    '<p>De acuerdo con la <span class="imp">LOPDGDD</span> y el <span class="imp">RGPD</span>, te informamos sobre el uso de la geolocalización en esta aplicación:</p>' +
+    '<ul>' +
+    '<li><span class="imp">Qué datos se recogen:</span> coordenadas GPS, precisión y hora, únicamente en el momento del fichaje.</li>' +
+    '<li><span class="imp">Cuándo se activa:</span> solo al fichar entrada o salida. No se realiza seguimiento continuo.</li>' +
+    '<li><span class="imp">Finalidad:</span> verificar el lugar de fichaje (oficina, teletrabajo o viaje).</li>' +
+    '<li><span class="imp">Quién accede:</span> solo el administrador del sistema y tú mismo/a.</li>' +
+    '<li><span class="imp">Conservación:</span> los datos se conservan durante el período legalmente establecido para el registro de jornada.</li>' +
+    '<li><span class="imp">Derechos:</span> puedes ejercer tus derechos de acceso, rectificación, supresión y portabilidad contactando al administrador.</li>' +
+    '</ul>' +
+    '<p>La geolocalización es <span class="imp">necesaria</span> para el funcionamiento de la aplicación. Si no la aceptas, no podrás usar el sistema de fichaje.</p>' +
+    '<div class="consent-btns">' +
+    '<button class="consent-reject" onclick="rejectConsent()">Rechazar</button>' +
+    '<button class="consent-accept" onclick="acceptConsent()">Aceptar</button>' +
+    '</div></div></div>';
+}
+
+async function acceptConsent() {
+  try {
+    await getLocation();
+    await api('/auth/geo-consent', { method: 'POST', body: { accepted: true } });
+    await initApp();
+  } catch(e) {
+    if (e === 'denied') {
+      toast('Debes permitir la geolocalización en los ajustes del navegador');
+    } else {
+      toast('Error al obtener ubicación. Inténtalo de nuevo.');
+    }
+  }
+}
+
+function rejectConsent() {
+  toast('Necesitas aceptar la geolocalización para usar la app');
+}
+
+// ─── APP INIT ───
+async function initApp() {
+  try {
+    var results = await Promise.all([
+      api('/geo-config'),
+      api('/schedules/mine'),
+      api('/special-days/mine'),
+      api('/entries/today'),
+      api('/trips/mine')
+    ]);
+    _geoConfig = results[0];
+    _schedule = results[1];
+    var spArr = results[2]; _specialDays = {};
+    spArr.forEach(function(s) { _specialDays[s.day_date.slice(0, 10)] = s.type; });
+    _todayEntries = results[3];
+    _trips = results[4];
+  } catch(e) { console.error('Init error', e); }
+  renderApp();
+}
+
+// ─── MAIN APP ───
+function renderApp() {
+  var isAdmin = _user && _user.role === 'admin';
+  var h = '<header>VOLPAK<em>TIME</em>' +
+    '<button class="header-btn logout-btn" onclick="logout()" title="Cerrar sesión">⏻</button>' +
+    '</header><main>';
+
+  h += '<section id="v-fichar" class="view"></section>';
+  h += '<section id="v-cal" class="view"></section>';
+  h += '<section id="v-resumen" class="view"></section>';
+  if (isAdmin) h += '<section id="v-admin" class="view"></section>';
+  h += '</main><nav class="tabs">';
+  h += '<button data-tab="fichar"><span class="ico">⏱</span>Fichar</button>';
+  h += '<button data-tab="cal"><span class="ico">📅</span>Calendario</button>';
+  h += '<button data-tab="resumen"><span class="ico">📊</span>Resumen</button>';
+  if (isAdmin) h += '<button data-tab="admin"><span class="ico">👤</span>Admin</button>';
+  h += '</nav>';
+
+  document.getElementById('app').innerHTML = h;
+  document.querySelectorAll('.tabs button').forEach(function(b) {
+    b.addEventListener('click', function() { switchTab(b.dataset.tab); });
   });
+  switchTab(currentTab);
 }
 
-function showGeoLoading(){
-  var ov=document.createElement('div');ov.className='overlay';ov.id='geo-loading-ov';
-  ov.innerHTML='<div class="dialog"><div class="geo-loading"><div class="geo-spinner"></div>Obteniendo ubicación...</div><div style="font-size:11px;color:var(--text-dim);margin-top:8px;cursor:pointer" id="geo-skip">Toca para omitir</div></div>';
-  document.body.appendChild(ov);
-  document.getElementById('geo-skip').onclick=function(){hideGeoLoading();_geoSkipped=true};
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tabs button').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === tab); });
+  document.querySelectorAll('.view').forEach(function(v) { v.classList.remove('active'); });
+  var el = document.getElementById({ fichar: 'v-fichar', cal: 'v-cal', resumen: 'v-resumen', admin: 'v-admin' }[tab]);
+  if (el) el.classList.add('active');
+  clearInterval(timer); timer = null;
+  if (tab === 'fichar') renderFichar();
+  else if (tab === 'cal') renderCal();
+  else if (tab === 'resumen') renderRes();
+  else if (tab === 'admin') renderAdmin();
 }
-function hideGeoLoading(){var el=document.getElementById('geo-loading-ov');if(el)el.remove()}
 
-var toastT=null;
-function toast(m){var e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('show')},2200)}
-function confirmDlg(msg,okLabel,okClass){
-  return new Promise(function(resolve){
-    var ov=document.createElement('div');ov.className='overlay';
-    ov.innerHTML='<div class="dialog"><p>'+msg+'</p><div class="dialog-btns"><button class="dlg-cancel">Cancelar</button><button class="'+(okClass||'dlg-danger')+'">'+(okLabel||'Eliminar')+'</button></div></div>';
-    document.body.appendChild(ov);
-    ov.querySelector('.dlg-cancel').onclick=function(){ov.remove();resolve(false)};
-    ov.querySelectorAll('.dialog-btns button')[1].onclick=function(){ov.remove();resolve(true)};
-    ov.addEventListener('click',function(ev){if(ev.target===ov){ov.remove();resolve(false)}});
-  });
+function logout() {
+  api('/auth/logout', { method: 'POST', body: { refresh_token: loadTokens()?.refresh_token } }).catch(function(){});
+  clearTokens();
+  _user = null;
+  render();
 }
-function copyText(t){try{navigator.clipboard.writeText(t).then(function(){toast('Copiado')})}catch(e){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copiado')}}
-function findLast(e,t){for(var i=e.length-1;i>=0;i--)if(e[i].tipo===t)return e[i];return null}
 
-// ─── SETTINGS ───
-function toggleSettings(){
-  var ex=document.querySelector('.overlay.settings-ov');if(ex){ex.remove();return}
-  var ov=document.createElement('div');ov.className='overlay settings-ov';
-  var dot=_storageOK?'<span class="s-status ok"></span>Persistente':'<span class="s-status no"></span>Solo en sesión';
-  var desc=_storageOK?'Los datos se guardan entre sesiones':'Exporta antes de cerrar';
-  var sc=getSched(),g=getGeo(),td=Object.keys(load()).length;
-  var h='<div class="settings-panel"><h2>Ajustes</h2>';
-  h+='<div class="s-row"><div class="s-icon">💾</div><div class="s-info"><div class="s-title">'+dot+'</div><div class="s-desc">'+desc+'</div></div></div>';
-  h+='<div class="s-row"><div class="s-icon">📊</div><div class="s-info"><div class="s-title">'+td+' días con registros</div><div class="s-desc">Datos almacenados</div></div></div>';
-  h+='<div class="s-row s-row-block"><div class="s-head"><div class="s-icon">⏰</div><div class="s-info"><div class="s-title">Jornada laboral</div><div class="s-desc">Horas objetivo por día</div></div></div><div class="s-body"><div class="sched-grid"><label>L-J</label><input type="time" id="sched-lj" value="'+m2t(sc.lj)+'"><label>V</label><input type="time" id="sched-v" value="'+m2t(sc.v)+'"></div></div><div class="s-actions"><button class="s-btn" onclick="saveSchedUI()">Guardar</button></div></div>';
-  h+='<div class="s-row s-row-block"><div class="s-head"><div class="s-icon">📍</div><div class="s-info"><div class="s-title">Ubicación Volpak</div><div class="s-desc">Coordenadas y radio de detección</div></div></div><div class="s-body"><div class="geo-cfg"><div class="geo-row"><label>Latitud</label><input type="number" step="0.0001" id="geo-lat" value="'+g.lat+'"></div><div class="geo-row"><label>Longitud</label><input type="number" step="0.0001" id="geo-lng" value="'+g.lng+'"></div><div class="geo-row"><label>Radio (m)</label><input type="number" step="50" id="geo-rad" value="'+g.radius+'"></div></div><div id="geo-test-result" class="geo-test-result"></div></div><div class="s-actions"><button class="s-btn primary" onclick="useCurrentLocation()">📍 Usar mi ubicación</button><button class="s-btn" onclick="saveGeoUI()">Guardar</button></div></div>';
-  h+='<div class="s-row"><div class="s-icon">📥</div><div class="s-info"><div class="s-title">Exportar datos</div><div class="s-desc">Descarga JSON de respaldo</div></div><button class="s-btn" onclick="exportData()">Exportar</button></div>';
-  h+='<div class="s-row"><div class="s-icon">📤</div><div class="s-info"><div class="s-title">Importar datos</div><div class="s-desc">Restaurar desde JSON</div></div><button class="s-btn" onclick="importData()">Importar</button></div>';
-  h+='<div class="s-row"><div class="s-icon">🗑</div><div class="s-info"><div class="s-title">Borrar todo</div><div class="s-desc">Eliminar todos los registros</div></div><button class="s-btn danger" onclick="clearAll()">Borrar</button></div>';
-  h+='<button class="settings-close" onclick="toggleSettings()">Cerrar</button></div>';
-  ov.innerHTML=h;
-  document.body.appendChild(ov);
-  ov.addEventListener('click',function(ev){if(ev.target===ov)ov.remove()});
-}
-function saveSchedUI(){var lj=document.getElementById('sched-lj').value,v=document.getElementById('sched-v').value;if(!lj||!v){toast('Introduce ambas horas');return}saveSched({lj:t2m(lj),v:t2m(v)});toast('Jornada: L-J '+lj+', V '+v);var ov=document.querySelector('.settings-ov');if(ov)ov.remove();switchTab(currentTab)}
-function saveGeoUI(){
-  var lat=parseFloat(document.getElementById('geo-lat').value),lng=parseFloat(document.getElementById('geo-lng').value),rad=parseInt(document.getElementById('geo-rad').value);
-  if(isNaN(lat)||isNaN(lng)||isNaN(rad)){toast('Valores no válidos');return}
-  saveGeo({lat:lat,lng:lng,radius:rad});toast('Ubicación guardada');var ov=document.querySelector('.settings-ov');if(ov)ov.remove();
-}
-function useCurrentLocation(){
-  var el=document.getElementById('geo-test-result');
-  if(el)el.textContent='Obteniendo ubicación...';
-  getLocation().then(function(pos){
-    document.getElementById('geo-lat').value=pos.lat.toFixed(6);
-    document.getElementById('geo-lng').value=pos.lng.toFixed(6);
-    var g=getGeo(),dist=Math.round(haversine(pos.lat,pos.lng,g.lat,g.lng));
-    if(el)el.textContent='Tu posición: '+pos.lat.toFixed(6)+', '+pos.lng.toFixed(6)+' (precisión: '+Math.round(pos.acc)+'m, distancia actual a Volpak: '+dist+'m)';
-    toast('Coordenadas actualizadas');
-  }).catch(function(err){
-    if(el)el.textContent='Error: '+err;
-    toast('No se pudo obtener ubicación');
-  });
-}
-function exportData(){var o={version:3,entries:load(),special:loadSp(),schedule:getSched(),geo:getGeo()};var b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download='VolpakTime_'+getToday()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},100);toast('Respaldo descargado')}
-function importData(){
-  var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
-  inp.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0';
-  document.body.appendChild(inp);
-  inp.onchange=function(ev){var f=ev.target.files[0];if(!f){inp.remove();return}var r=new FileReader();r.onload=function(e){
-    try{var imp=JSON.parse(e.target.result);if(typeof imp!=='object'||!imp){toast('Archivo no válido');inp.remove();return}
-    var v2=imp.version>=2,ent=v2?imp.entries:imp,sp=v2?imp.special:{},sc=v2?imp.schedule:null,ge=(imp.version>=3)?imp.geo:null;
-    var cur=load(),csp=loadSp(),c=0;
-    for(var d in ent)if(Array.isArray(ent[d])){if(!cur[d])cur[d]=[];ent[d].forEach(function(en){if(en.tipo&&en.hora){var ne={id:en.id||Date.now()+'_'+Math.random().toString(36).slice(2,7),tipo:en.tipo,hora:en.hora,auto:en.auto||false};if(en.lugar)ne.lugar=en.lugar;cur[d].push(ne);c++}})}
-    save(cur);if(sp){for(var k in sp)csp[k]=sp[k];saveSp(csp)}if(sc&&typeof sc.lj==='number')saveSched(sc);if(ge&&typeof ge.lat==='number')saveGeo(ge);
-    toast(c+' registros importados');switchTab(currentTab);var ov=document.querySelector('.settings-ov');if(ov)ov.remove();
-    }catch(err){toast('Error: archivo no válido')}
-    inp.remove()};
-    r.onerror=function(){toast('Error al leer archivo');inp.remove()};
-    r.readAsText(f)};
-  setTimeout(function(){inp.click()},100);
-}
-function clearAll(){confirmDlg('¿Borrar TODOS los registros?').then(function(ok){if(!ok)return;_data={};_special={};if(_storageOK){try{localStorage.removeItem(SK);localStorage.removeItem(SK_SP)}catch(e){}}toast('Registros eliminados');switchTab(currentTab);var ov=document.querySelector('.settings-ov');if(ov)ov.remove()})}
+// ═══════════════════════════════════════════
+// FICHAR
+// ═══════════════════════════════════════════
+function renderFichar() {
+  var el = document.getElementById('v-fichar'), td = getToday();
+  var status = getStatus(td), stats = calcDay(td, true), ents = stats.entries;
+  var sp = _specialDays[td], dow = parseD(td).getDay();
+  var isOff = (sp === 'vacaciones' || sp === 'festivo' || sp === 'baja' || dow === 0 || dow === 6);
+  var exp = expMins(td), diff = stats.net - exp;
+  var todayLugar = getDayLugar(td);
 
-// ─── STATE ───
-var currentTab='fichar',calOff=0,calSel=null,calMulti=false,calMD={},resMode='month',weekOff=0,monthOff=0,rFrom='',rTo='',timer=null;
-if(_storageOK){try{var st=localStorage.getItem(SK_TAB);if(st&&['fichar','cal','resumen'].indexOf(st)!==-1)currentTab=st;
-  if(currentTab==='hist')currentTab='cal'}catch(e){}}
+  var dayLbl = sp === 'vacaciones' ? '🏖 Vacaciones' : sp === 'festivo' ? '🎉 Festivo' : sp === 'baja' ? '🏥 Baja' : isOff ? 'Fin de semana' : (dow === 5 ? 'Viernes' : 'Laboral');
 
-// ─── FICHAR ───
-function renderFichar(){
-  var el=document.getElementById('v-fichar'),td=getToday(),status=getStatus(td),stats=calcDay(td,true),ents=stats.entries;
-  var sp=getSp(td),dow=parseD(td).getDay(),isOff=(sp==='vacaciones'||sp==='festivo'||dow===0||dow===6);
-  var lE=findLast(ents,'entrada'),lP=findLast(ents,'pausa');
-  var exp=expMins(td),diff=stats.net-exp;
-  var todayLugar=getDayLugar(td);
-
-  var sMap={
-    idle:{cls:isOff?'st-off':'st-idle',label:isOff?dayLabel(td):'Sin fichar',sub:isOff?'No hay jornada hoy':'Pulsa para empezar'},
-    working:{cls:'st-working',label:'Trabajando',sub:'desde '+(lE?lE.hora:'--:--')},
-    break:{cls:'st-break',label:'En pausa',sub:'desde '+(lP?lP.hora:'--:--')},
-    done:{cls:'st-done',label:'Jornada finalizada',sub:m2s(stats.net)+' trabajadas'}
+  var sMap = {
+    idle: { cls: isOff ? 'st-off' : 'st-idle', label: isOff ? dayLbl : 'Sin fichar', sub: isOff ? 'No hay jornada hoy' : 'Pulsa para empezar' },
+    working: { cls: 'st-working', label: 'Trabajando', sub: 'desde ' + (ents.length ? ents.find(function(e){return e.type==='entrada'})?.time || '--:--' : '--:--') },
+    break: { cls: 'st-break', label: 'En pausa', sub: '' },
+    done: { cls: 'st-done', label: 'Jornada finalizada', sub: m2s(stats.net) + ' trabajadas' },
+    trayecto: { cls: 'st-trayecto', label: 'En trayecto', sub: m2s(stats.trayecto) + ' de viaje' }
   };
-  var inf=sMap[status],elapsed=(status==='idle')?'--:--':m2s(stats.net);
+  var inf = sMap[status], elapsed = (status === 'idle') ? '--:--' : m2s(stats.net);
 
-  var lugarLine='';
-  if(todayLugar&&LUGARES[todayLugar]){var li=LUGARES[todayLugar];lugarLine='<div style="margin-top:6px;font-size:12px;font-weight:700" class="'+li.cls+'">'+li.icon+' '+li.label+'</div>'}
+  var lugarLine = '';
+  if (todayLugar && LUGARES[todayLugar]) { var li = LUGARES[todayLugar]; lugarLine = '<div style="margin-top:6px;font-size:12px;font-weight:700" class="' + li.cls + '">' + li.icon + ' ' + li.label + '</div>'; }
 
-  var tgtH='';
-  if(exp>0){
-    if(status==='idle')tgtH='<div class="target-line">Objetivo: '+m2s(exp)+'</div>';
-    else{var rem=exp-stats.net;tgtH='<div class="target-line">Objetivo: '+m2s(exp)+' · <span class="'+(diff>=0?'tl-pos':'tl-neg')+'">'+( rem>0?'Faltan '+m2s(rem):fmtBal(diff))+'</span></div>'}
+  var tgtH = '';
+  if (exp > 0) {
+    if (status === 'idle') tgtH = '<div class="target-line">Objetivo: ' + m2s(exp) + '</div>';
+    else { var rem = exp - stats.net; tgtH = '<div class="target-line">Objetivo: ' + m2s(exp) + ' · <span class="' + (diff >= 0 ? 'tl-pos' : 'tl-neg') + '">' + (rem > 0 ? 'Faltan ' + m2s(rem) : fmtBal(diff)) + '</span></div>'; }
   }
 
-  var btns='';
-  if(status==='idle')btns='<button class="btn btn-entrada" id="btn-entrada" onclick="ficharEntrada()">▶ Fichar entrada</button>';
-  else if(status==='working')btns='<div class="btn-row"><button class="btn btn-pausa" onclick="fichar(\'pausa\')">☕ Pausa</button><button class="btn btn-salida" onclick="fichar(\'salida\')">⏹ Salida</button></div>';
-  else if(status==='break')btns='<button class="btn btn-vuelta" onclick="fichar(\'vuelta\')">▶ Reanudar</button>';
-  else btns='<button class="btn btn-entrada" id="btn-entrada" onclick="ficharEntrada()">▶ Nueva entrada</button>';
+  var btns = '';
+  if (status === 'idle') btns = '<button class="btn btn-entrada" id="btn-entrada" onclick="ficharEntrada()">▶ Fichar entrada</button>';
+  else if (status === 'working') {
+    btns = '<div class="btn-row"><button class="btn btn-pausa" onclick="fichar(\'pausa\')">☕ Pausa</button><button class="btn btn-salida" onclick="fichar(\'salida\')">⏹ Salida</button></div>';
+    if (todayLugar === 'viaje') btns += '<button class="btn btn-trayecto" onclick="fichar(\'trayecto_inicio\')">🚗 Inicio trayecto</button>';
+  }
+  else if (status === 'break') btns = '<button class="btn btn-vuelta" onclick="fichar(\'vuelta\')">▶ Reanudar</button>';
+  else if (status === 'trayecto') btns = '<button class="btn btn-trayecto" onclick="fichar(\'trayecto_fin\')">🏁 Fin trayecto</button>';
+  else btns = '<button class="btn btn-entrada" id="btn-entrada" onclick="ficharEntrada()">▶ Nueva entrada</button>';
 
-  var nt=nextTypes(td),opts=nt.map(function(t){return'<option value="'+t+'">'+TIPOS[t]+'</option>'}).join('');
-  var addH='<div class="add-section"><div class="add-title">Registro manual</div><div class="add-row"><div class="fg"><label>Hora</label><input type="time" id="f-hora" value="'+nowHM()+'"></div><div class="fg"><label>Tipo</label><select id="f-tipo">'+opts+'</select></div><button class="btn-add" onclick="manualF()">+</button></div></div>';
+  var logH = '';
+  if (ents.length) logH = ents.map(function(e) {
+    return '<div class="log-row"><span class="log-dot ' + e.type + '"></span><span class="log-hora">' + e.time.slice(0,5) + '</span><span class="log-tipo"><span>' + TIPOS[e.type] + '</span>' + lugarTag(e) + '</span><button class="log-del" onclick="delEntry(' + e.id + ')" aria-label="Eliminar">✕</button></div>';
+  }).join('');
+  else logH = '<div class="log-empty">No hay registros hoy</div>';
 
-  var logH='';
-  if(ents.length)logH=ents.map(function(e){return'<div class="log-row"><span class="log-dot '+e.tipo+'"></span><span class="log-hora">'+e.hora+'</span><span class="log-tipo"><span>'+TIPOS[e.tipo]+'</span>'+lugarTag(e)+'</span><span class="log-tag">'+(e.auto?'auto':'manual')+'</span><button class="log-del" onclick="delF(\''+e.id+'\')" aria-label="Eliminar">✕</button></div>'}).join('');
-  else logH='<div class="log-empty">No hay registros hoy</div>';
+  var stH = '';
+  if (ents.length) {
+    stH = '<div class="day-stats"><div class="st"><div class="sv">' + m2sh(stats.net) + '</div><div class="sl">Neto</div></div><div class="st"><div class="sv">' + m2sh(stats.brk) + '</div><div class="sl">Pausas</div></div>';
+    if (stats.trayecto > 0) stH += '<div class="st"><div class="sv">' + m2sh(stats.trayecto) + '</div><div class="sl">Trayecto</div></div>';
+    if (exp > 0) stH += '<div class="st"><div class="sv ' + balC(diff) + '">' + fmtBal(diff) + '</div><div class="sl">Balance</div></div>';
+    stH += '</div>';
+  }
 
-  var stH='';
-  if(ents.length){var bv=fmtBal(diff),bc=balC(diff);stH='<div class="day-stats"><div class="st"><div class="sv">'+m2sh(stats.gross)+'</div><div class="sl">Bruto</div></div><div class="st"><div class="sv">'+m2sh(stats.brk)+'</div><div class="sl">Pausas</div></div><div class="st"><div class="sv">'+m2sh(stats.net)+'</div><div class="sl">Neto</div></div>'+(exp>0?'<div class="st"><div class="sv '+bc+'">'+bv+'</div><div class="sl">Balance</div></div>':'')+'</div>'}
-
-  var mb=periodBal(monthInfo(0).dates,true),mbH='';
-  if(mb.exp>0||mb.act>0){mbH='<div style="margin-top:14px;text-align:center"><div class="section-label">Balance acumulado (sin hoy)</div><div class="'+balC(mb.diff)+'" style="font-family:var(--mono);font-size:20px;font-weight:700">'+fmtBal(mb.diff)+'</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">'+m2s(mb.act)+' / '+m2s(mb.exp)+'</div></div>'}
-
-  el.innerHTML='<div class="status-card '+inf.cls+'"><div class="badge"><span class="dot"></span>'+inf.label+'</div><div class="big-time" id="live-time">'+elapsed+'</div><div class="sub-time">'+inf.sub+'</div>'+lugarLine+tgtH+'</div><div class="actions">'+btns+'</div>'+addH+'<div class="section-label">Registros de hoy</div><div class="log">'+logH+'</div>'+stH+mbH;
+  el.innerHTML = '<div class="status-card ' + inf.cls + '"><div class="badge"><span class="dot"></span>' + inf.label + '</div><div class="big-time" id="live-time">' + elapsed + '</div><div class="sub-time">' + inf.sub + '</div>' + lugarLine + tgtH + '</div><div class="actions">' + btns + '</div><div class="section-label">Registros de hoy</div><div class="log">' + logH + '</div>' + stH;
   startTimer(status);
 }
 
-var _geoSkipped=false;
-function ficharEntrada(){
-  var btn=document.getElementById('btn-entrada');
-  if(btn)btn.disabled=true;
-  _geoSkipped=false;
-  showGeoLoading();
+async function ficharEntrada() {
+  var btn = document.getElementById('btn-entrada');
+  if (btn) btn.disabled = true;
+  try {
+    var pos = await getLocation();
+    var dist = Math.round(haversine(pos.lat, pos.lng, _geoConfig.lat, _geoConfig.lng));
+    var near = dist <= _geoConfig.radius;
 
-  function askLugar(showVolpakFirst){
-    if(_geoSkipped){_geoSkipped=false}
-    showLugarDialog(showVolpakFirst).then(function(lugar){
-      if(!lugar){renderFichar();return}
-      addEnt(getToday(),'entrada',nowHM(),true,lugar);
-      toast(LUGARES[lugar].icon+' Entrada ('+LUGARES[lugar].label+') a las '+nowHM());
-      renderFichar();
+    var lugar;
+    if (near) {
+      lugar = 'oficina';
+    } else {
+      lugar = await showLugarDialog(false);
+      if (!lugar) { renderFichar(); return; }
+    }
+
+    await api('/entries', { method: 'POST', body: {
+      type: 'entrada', entry_date: getToday(), time: nowHM(),
+      work_mode: lugar, latitude: pos.lat, longitude: pos.lng, accuracy: pos.acc
+    }});
+    var label = lugar === 'oficina' ? 'Volpak' : LUGARES[lugar].label;
+    toast((lugar === 'oficina' ? '🏢' : LUGARES[lugar].icon) + ' Entrada (' + label + ') a las ' + nowHM() + (near ? ' (' + dist + 'm)' : ''));
+    _todayEntries = await api('/entries/today');
+    renderFichar();
+  } catch(e) {
+    if (e === 'denied') { toast('Geolocalización denegada'); renderFichar(); return; }
+    toast('Error: ' + (e.error || e));
+    renderFichar();
+  }
+}
+
+async function fichar(tipo) {
+  try {
+    var pos = null;
+    try { pos = await getLocation(); } catch(e) {}
+    var body = { type: tipo, entry_date: getToday(), time: nowHM() };
+    if (pos) { body.latitude = pos.lat; body.longitude = pos.lng; body.accuracy = pos.acc; }
+    await api('/entries', { method: 'POST', body: body });
+    toast(TIPOS[tipo] + ' a las ' + nowHM());
+    _todayEntries = await api('/entries/today');
+    renderFichar();
+  } catch(e) { toast('Error: ' + (e.error || e)); }
+}
+
+async function delEntry(id) {
+  var ok = await confirmDlg('¿Eliminar este registro?');
+  if (!ok) return;
+  try {
+    await api('/entries/' + id, { method: 'DELETE' });
+    toast('Eliminado');
+    _todayEntries = await api('/entries/today');
+    renderFichar();
+  } catch(e) { toast('Error al eliminar'); }
+}
+
+function startTimer(st) {
+  clearInterval(timer); timer = null;
+  if (st === 'working' || st === 'break' || st === 'trayecto') {
+    timer = setInterval(function() {
+      var e = document.getElementById('live-time');
+      if (!e) return;
+      e.textContent = m2s(calcDay(getToday(), true).net);
+    }, 1000);
+  }
+}
+
+// ═══════════════════════════════════════════
+// CALENDARIO
+// ═══════════════════════════════════════════
+function monthInfo(off) {
+  var n = new Date(), dt = new Date(n.getFullYear(), n.getMonth() + off, 1);
+  var y = dt.getFullYear(), mo = dt.getMonth(), ds = new Date(y, mo + 1, 0).getDate();
+  var o = []; for (var i = 1; i <= ds; i++) o.push(fmtD(new Date(y, mo, i)));
+  return { year: y, month: mo, dates: o, label: MESES[mo] + ' ' + y };
+}
+
+async function renderCal() {
+  var el = document.getElementById('v-cal'), info = monthInfo(calOff), td = getToday();
+
+  try {
+    var from = info.dates[0], to = info.dates[info.dates.length - 1];
+    var results = await Promise.all([
+      api('/entries?from=' + from + '&to=' + to),
+      api('/special-days/mine?from=' + from + '&to=' + to)
+    ]);
+    _cachedEntries = {};
+    results[0].forEach(function(e) {
+      var d = e.entry_date.slice(0, 10);
+      if (!_cachedEntries[d]) _cachedEntries[d] = [];
+      _cachedEntries[d].push(e);
     });
-  }
+    results[1].forEach(function(s) { _specialDays[s.day_date.slice(0, 10)] = s.type; });
+  } catch(e) { console.error(e); }
 
-  getLocation().then(function(pos){
-    hideGeoLoading();
-    if(_geoSkipped){askLugar(true);return}
-    var g=getGeo(),dist=Math.round(haversine(pos.lat,pos.lng,g.lat,g.lng));
-    var near=dist<=g.radius;
-    console.log('GEO: dist='+dist+'m, radius='+g.radius+'m, near='+near+', acc='+Math.round(pos.acc)+'m, pos='+pos.lat.toFixed(6)+','+pos.lng.toFixed(6)+', volpak='+g.lat+','+g.lng);
-    if(near){
-      addEnt(getToday(),'entrada',nowHM(),true,'volpak');
-      toast('🏢 Entrada en Volpak a las '+nowHM()+' ('+dist+'m)');
-      renderFichar();
-    }else{
-      askLugar(false);
+  var fd = parseD(info.dates[0]).getDay(), sp = (fd === 0) ? 6 : fd - 1;
+  var h = '<div class="cal-nav"><button class="arrow" onclick="calNav(-1)">‹</button><span class="plabel">' + info.label + '</span><button class="arrow" onclick="calNav(1)">›</button></div>';
+  h += '<div class="cal-card"><div class="cal-head"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal-grid">';
+  for (var i = 0; i < sp; i++) h += '<div class="cal-cell empty"></div>';
+
+  info.dates.forEach(function(date) {
+    var d = parseD(date), dow = d.getDay(), spc = _specialDays[date], st = calcDay(date, date === td);
+    var cls = ['cal-cell'];
+    if (date === td) cls.push('today');
+    if (dow === 0 || dow === 6) cls.push('wknd');
+    if (spc === 'vacaciones') cls.push('vac');
+    if (spc === 'festivo') cls.push('fest');
+    if (spc === 'baja') cls.push('baja');
+    if (spc === 'viaje') cls.push('viaje-day');
+    if (date > td) cls.push('future');
+    if (calSel === date) cls.push('sel');
+    var sub = '';
+    if (spc === 'vacaciones') sub = '🏖';
+    else if (spc === 'festivo') sub = '🎉';
+    else if (spc === 'baja') sub = '🏥';
+    else if (st.net > 0) sub = m2sh(st.net);
+
+    var lugarDot = '';
+    var dl = getDayLugar(date);
+    if (dl) {
+      var colors = { oficina: 'var(--lugar-volpak)', teletrabajo: 'var(--lugar-tele)', viaje: 'var(--lugar-viaje)' };
+      lugarDot = '<span class="lugar-dot" style="background:' + (colors[dl] || '') + '"></span>';
     }
-  }).catch(function(err){
-    hideGeoLoading();
-    if(_geoSkipped){askLugar(true);return}
-    askLugar(true);
-  });
 
-  var checkSkip=setInterval(function(){
-    if(_geoSkipped){clearInterval(checkSkip);hideGeoLoading();askLugar(true)}
-  },200);
-  setTimeout(function(){clearInterval(checkSkip)},7000);
+    h += '<div class="' + cls.join(' ') + '" onclick="calTap(\'' + date + '\')">' + lugarDot + '<span class="dn">' + d.getDate() + '</span>' + (sub ? '<span class="dh">' + sub + '</span>' : '') + '</div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="lugar-legend"><span><span class="ldot" style="background:var(--lugar-volpak)"></span>Volpak</span><span><span class="ldot" style="background:var(--lugar-tele)"></span>Teletrabajo</span><span><span class="ldot" style="background:var(--lugar-viaje)"></span>Viaje</span></div>';
+
+  if (calSel) h += renderDetail(calSel);
+  el.innerHTML = h;
 }
 
-function fichar(t){addEnt(getToday(),t,nowHM(),true);toast(TIPOS[t]+' a las '+nowHM());renderFichar()}
-function delF(id){confirmDlg('¿Eliminar este registro?').then(function(ok){if(!ok)return;delEnt(getToday(),id);toast('Eliminado');renderFichar()})}
-function manualF(){var h=document.getElementById('f-hora').value,t=document.getElementById('f-tipo').value;if(!h){toast('Selecciona hora');return}addEnt(getToday(),t,h,false);toast(TIPOS[t]+' a las '+h);renderFichar()}
-function startTimer(st){clearInterval(timer);timer=null;if(st==='working'||st==='break')timer=setInterval(function(){var e=document.getElementById('live-time');if(!e)return;e.textContent=m2s(calcDay(getToday(),true).net)},1000)}
+function renderDetail(date) {
+  var ents = getEntries(date), isT = date === getToday(), st = calcDay(date, isT);
+  var sp = _specialDays[date], exp = expMins(date), diff = st.net - exp;
+  var dl = getDayLugar(date);
+  var dayLbl = sp === 'vacaciones' ? '🏖 Vacaciones' : sp === 'festivo' ? '🎉 Festivo' : sp === 'baja' ? '🏥 Baja' : sp === 'viaje' ? '✈️ Viaje' : 'Laboral';
 
-// ─── CALENDARIO ───
-function renderCal(){
-  var el=document.getElementById('v-cal'),info=monthInfo(calOff),td=getToday();
-  var fd=parseD(info.dates[0]).getDay(),sp=(fd===0)?6:fd-1;
+  var h = '<div class="day-detail" style="background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px"><div style="font-size:15px;font-weight:700;margin-bottom:2px">' + fmtDD(date) + '</div><div style="font-size:12px;color:var(--text-dim);margin-bottom:12px">' + dayLbl + (dl && LUGARES[dl] ? ' · ' + LUGARES[dl].icon + ' ' + LUGARES[dl].label : '') + (exp > 0 ? ' · Objetivo: ' + m2s(exp) : '') + '</div>';
 
-  var h='<div class="cal-nav"><button class="arrow" onclick="calNav(-1)">‹</button><span class="plabel">'+info.label+'</span><button class="arrow" onclick="calNav(1)">›</button></div>';
-  h+='<div class="cal-card"><div class="cal-head"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal-grid">';
-  for(var i=0;i<sp;i++)h+='<div class="cal-cell empty"></div>';
-
-  info.dates.forEach(function(date){
-    var d=parseD(date),dow=d.getDay(),spc=getSp(date),st=calcDay(date,date===td);
-    var cls=['cal-cell'];
-    if(date===td)cls.push('today');
-    if(dow===0||dow===6)cls.push('wknd');
-    if(spc==='vacaciones')cls.push('vac');
-    if(spc==='festivo')cls.push('fest');
-    if(date>td)cls.push('future');
-    if(!calMulti&&calSel===date)cls.push('sel');
-    if(calMulti&&calMD[date])cls.push('msel');
-    var sub='';
-    if(spc==='vacaciones')sub='🏖';
-    else if(spc==='festivo')sub='🎉';
-    else if(st.net>0)sub=m2sh(st.net);
-    h+='<div class="'+cls.join(' ')+'" onclick="calTap(\''+date+'\')">'+lugarDotH(date)+'<span class="dn">'+d.getDate()+'</span>'+(sub?'<span class="dh">'+sub+'</span>':'')+'</div>';
-  });
-  h+='</div></div>';
-
-  h+='<div class="lugar-legend"><span><span class="ldot" style="background:var(--lugar-volpak)"></span>Volpak</span><span><span class="ldot" style="background:var(--lugar-tele)"></span>Teletrabajo</span><span><span class="ldot" style="background:var(--lugar-viaje)"></span>Viaje</span></div>';
-
-  if(calMulti){
-    var cnt=Object.keys(calMD).length;
-    h+='<div class="multi-bar"><div class="multi-count">'+(cnt?cnt+' día'+(cnt>1?'s':'')+' seleccionado'+(cnt>1?'s':''):'Toca los días a marcar')+'</div>';
-    if(cnt)h+='<div class="multi-actions"><button class="multi-btn vac-btn" onclick="applyMulti(\'vacaciones\')">🏖 Vacaciones</button><button class="multi-btn fest-btn" onclick="applyMulti(\'festivo\')">🎉 Festivo</button><button class="multi-btn" onclick="applyMulti(null)">↩ Laboral</button></div>';
-    h+='</div>';
-    h+='<button class="multi-toggle on" onclick="toggleMulti()">✕ Cancelar selección</button>';
-  }else{
-    h+='<button class="multi-toggle" onclick="toggleMulti()">✓ Seleccionar varios días</button>';
+  if (ents.length) {
+    h += '<div class="log">';
+    ents.forEach(function(e) { h += '<div class="log-row"><span class="log-dot ' + e.type + '"></span><span class="log-hora">' + e.time.slice(0, 5) + '</span><span class="log-tipo"><span>' + TIPOS[e.type] + '</span>' + lugarTag(e) + '</span></div>'; });
+    h += '</div>';
+    h += '<div class="day-stats"><div class="st"><div class="sv">' + m2sh(st.net) + '</div><div class="sl">Neto</div></div><div class="st"><div class="sv">' + m2sh(st.brk) + '</div><div class="sl">Pausas</div></div>';
+    if (st.trayecto > 0) h += '<div class="st"><div class="sv">' + m2sh(st.trayecto) + '</div><div class="sl">Trayecto</div></div>';
+    if (exp > 0) h += '<div class="st"><div class="sv ' + balC(diff) + '">' + fmtBal(diff) + '</div><div class="sl">Balance</div></div>';
+    h += '</div>';
+  } else {
+    h += '<div class="log"><div class="log-empty">Sin registros</div></div>';
   }
-
-  if(!calMulti&&calSel)h+=renderDetail(calSel);
-
-  el.innerHTML=h;
-}
-
-function renderDetail(date){
-  var ents=getEnt(date),isT=date===getToday(),st=calcDay(date,isT),sp=getSp(date),dow=parseD(date).getDay();
-  var exp=expMins(date),diff=st.net-exp,cur=sp||(dow===0||dow===6?'finde':'laboral');
-  var dl=getDayLugar(date);
-  var h='<div class="day-detail"><div class="detail-head">'+fmtDD(date)+'</div><div class="detail-type">'+dayLabel(date)+(dl&&LUGARES[dl]?' · '+LUGARES[dl].icon+' '+LUGARES[dl].label:'')+(exp>0?' · Objetivo: '+m2s(exp):'')+'</div>';
-
-  if(dow!==0&&dow!==6){
-    h+='<div class="mark-pills"><button class="mark-pill '+(cur==='laboral'?'active':'')+'" onclick="calMark(\''+date+'\',null)">Laboral</button><button class="mark-pill '+(cur==='vacaciones'?'vac-active':'')+'" onclick="calMark(\''+date+'\',\'vacaciones\')">🏖 Vac.</button><button class="mark-pill '+(cur==='festivo'?'fest-active':'')+'" onclick="calMark(\''+date+'\',\'festivo\')">🎉 Fest.</button></div>';
-  }
-
-  if(ents.length){
-    h+='<div class="log">';
-    ents.forEach(function(e){h+='<div class="log-row"><span class="log-dot '+e.tipo+'"></span><span class="log-hora">'+e.hora+'</span><span class="log-tipo"><span>'+TIPOS[e.tipo]+'</span>'+lugarTag(e)+'</span><span class="log-tag">'+(e.auto?'auto':'manual')+'</span><button class="log-del" onclick="calDel(\''+date+'\',\''+e.id+'\')" aria-label="Eliminar">✕</button></div>'});
-    h+='</div>';
-    h+='<div class="day-stats"><div class="st"><div class="sv">'+m2sh(st.net)+'</div><div class="sl">Neto</div></div><div class="st"><div class="sv">'+m2sh(st.brk)+'</div><div class="sl">Pausas</div></div>'+(exp>0?'<div class="st"><div class="sv '+balC(diff)+'">'+fmtBal(diff)+'</div><div class="sl">Balance</div></div>':'')+'</div>';
-  }else{
-    h+='<div class="log"><div class="log-empty">Sin registros</div></div>';
-  }
-
-  var nt=nextTypes(date),opts=nt.map(function(t){return'<option value="'+t+'">'+TIPOS[t]+'</option>'}).join('');
-  h+='<div style="margin-top:12px"><div class="add-row"><div class="fg"><label>Hora</label><input type="time" id="c-hora" value="'+nowHM()+'"></div><div class="fg"><label>Tipo</label><select id="c-tipo">'+opts+'</select></div><button class="btn-add" onclick="calAdd(\''+date+'\')">+</button></div></div>';
-  h+='</div>';
+  h += '</div>';
   return h;
 }
 
-function calTap(d){
-  if(calMulti){if(calMD[d])delete calMD[d];else{var dow=parseD(d).getDay();if(dow!==0&&dow!==6)calMD[d]=true}
-  }else{calSel=calSel===d?null:d}
-  renderCal();
-}
-function calNav(dir){calOff+=dir;calSel=null;calMD={};renderCal()}
-function toggleMulti(){calMulti=!calMulti;calMD={};calSel=null;renderCal()}
-function applyMulti(type){
-  var ds=Object.keys(calMD),n=ds.length;if(!n)return;
-  ds.forEach(function(d){setSp(d,type)});
-  var lbl=type==='vacaciones'?'vacaciones':type==='festivo'?'festivos':'laborales';
-  toast(n+' día'+(n>1?'s':'')+' → '+lbl);
-  calMulti=false;calMD={};renderCal();
-}
-function calMark(d,t){setSp(d,t);toast(t?'→ '+(t==='vacaciones'?'Vacaciones':'Festivo'):'→ Laboral');renderCal();if(d===getToday())renderFichar()}
-function calDel(d,id){confirmDlg('¿Eliminar este registro?').then(function(ok){if(!ok)return;delEnt(d,id);toast('Eliminado');renderCal();if(d===getToday())renderFichar()})}
-function calAdd(d){var h=document.getElementById('c-hora').value,t=document.getElementById('c-tipo').value;if(!h){toast('Selecciona hora');return}addEnt(d,t,h,false);toast(TIPOS[t]+' a las '+h);renderCal();if(d===getToday())renderFichar()}
+function calTap(d) { calSel = calSel === d ? null : d; renderCal(); }
+function calNav(dir) { calOff += dir; calSel = null; renderCal(); }
 
-// ─── RESUMEN ───
-function renderRes(){var el=document.getElementById('v-resumen');if(resMode==='month')renderMonth(el);else if(resMode==='week')renderWeek(el);else renderRange(el)}
+// ═══════════════════════════════════════════
+// RESUMEN
+// ═══════════════════════════════════════════
+function weekDates(off) { var m = getMonday(new Date()); m.setDate(m.getDate() + off * 7); var o = []; for (var i = 0; i < 7; i++) { var d = new Date(m); d.setDate(m.getDate() + i); o.push(fmtD(d)); } return o; }
+function getMonday(d) { var dt = new Date(d); var dy = dt.getDay(); dt.setDate(dt.getDate() - (dy === 0 ? 6 : dy - 1)); return dt; }
+function rangeDates(f, t) { var o = [], d = parseD(f), e = parseD(t); while (d <= e) { o.push(fmtD(new Date(d))); d.setDate(d.getDate() + 1); } return o; }
 
-function pTabsH(){return'<div class="period-tabs"><button '+(resMode==='month'?'class="active"':'')+' onclick="setRM(\'month\')">Mes</button><button '+(resMode==='week'?'class="active"':'')+' onclick="setRM(\'week\')">Semana</button><button '+(resMode==='range'?'class="active"':'')+' onclick="setRM(\'range\')">Rango</button></div>'}
+async function renderRes() {
+  var el = document.getElementById('v-resumen');
+  var dates, lbl;
+  if (resMode === 'week') { dates = weekDates(weekOff); lbl = fmtDS(dates[0]) + ' – ' + fmtDS(dates[6]); }
+  else if (resMode === 'range') {
+    if (!rFrom) { var n = new Date(); rFrom = fmtD(new Date(n.getFullYear(), n.getMonth(), 1)); rTo = getToday(); }
+    dates = rangeDates(rFrom, rTo); lbl = fmtDS(rFrom) + ' – ' + fmtDS(rTo);
+  }
+  else { var info = monthInfo(monthOff); dates = info.dates; lbl = info.label; }
 
-function balCardH(b){return'<div class="balance-card"><div class="bv '+balC(b.diff)+'">'+fmtBal(b.diff)+'</div><div class="bl">Balance (sin contar hoy)</div></div>'}
+  if (dates.length) {
+    try {
+      var results = await Promise.all([
+        api('/entries?from=' + dates[0] + '&to=' + dates[dates.length - 1]),
+        api('/special-days/mine?from=' + dates[0] + '&to=' + dates[dates.length - 1])
+      ]);
+      _cachedEntries = {};
+      results[0].forEach(function(e) { var d = e.entry_date.slice(0, 10); if (!_cachedEntries[d]) _cachedEntries[d] = []; _cachedEntries[d].push(e); });
+      results[1].forEach(function(s) { _specialDays[s.day_date.slice(0, 10)] = s.type; });
+    } catch(e) {}
+  }
 
-function sumStatsH(b){
-  var avg=b.days>0?Math.round(b.act/b.days):0;
-  var h='<div class="sum-stats"><div class="st"><div class="sv">'+m2sh(b.act)+'</div><div class="sl">Trabajadas</div></div><div class="st"><div class="sv">'+m2sh(b.exp)+'</div><div class="sl">Objetivo</div></div><div class="st"><div class="sv">'+b.days+'</div><div class="sl">Días</div></div><div class="st"><div class="sv">'+m2sh(avg)+'</div><div class="sl">Media</div></div></div>';
-  var tags=[];if(b.vac>0)tags.push('🏖 '+b.vac);if(b.fest>0)tags.push('🎉 '+b.fest);
-  if(b.lugares.volpak>0)tags.push('🏢 '+b.lugares.volpak);
-  if(b.lugares.teletrabajo>0)tags.push('🏠 '+b.lugares.teletrabajo);
-  if(b.lugares.viaje>0)tags.push('✈️ '+b.lugares.viaje);
-  if(tags.length)h+='<div style="text-align:center;font-size:12px;color:var(--text-dim);margin-bottom:14px">'+tags.join(' · ')+'</div>';
-  return h;
-}
+  var pTabs = '<div class="period-tabs"><button ' + (resMode === 'month' ? 'class="active"' : '') + ' onclick="setRM(\'month\')">Mes</button><button ' + (resMode === 'week' ? 'class="active"' : '') + ' onclick="setRM(\'week\')">Semana</button><button ' + (resMode === 'range' ? 'class="active"' : '') + ' onclick="setRM(\'range\')">Rango</button></div>';
 
-function chartH(rows){
-  var maxH=0;rows.forEach(function(r){if(r.h>maxH)maxH=r.h});
-  var maxE=0;rows.forEach(function(r){if(r.eH>maxE)maxE=r.eH});
-  var sc=Math.max(maxH,maxE,8);
-  return'<div class="chart">'+rows.map(function(r){
-    var pct=r.h>0?Math.max(2,(r.h/sc)*100):0;
-    var tPct=r.eH>0?(r.eH/sc)*100:0;
-    var bc=r.net>=r.exp&&r.net>0?'met':'under';
-    var cls=[r.isT?'today':'',r.net===0&&r.exp>0?'missed':''].filter(Boolean).join(' ');
-    var vt=r.net>0?m2sh(r.net):'--';
-    var tl=tPct>0?'<div class="chart-target" style="left:'+tPct+'%"></div>':'';
-    return'<div class="chart-row '+cls+'"><span class="chart-label">'+r.lbl+'</span><div class="chart-bar-wrap">'+tl+'<div class="chart-bar '+bc+'" style="width:'+pct+'%"></div></div><span class="chart-val">'+vt+'</span></div>';
-  }).join('')+'</div>';
-}
+  var nav = '<div class="period-nav"><button class="arrow" onclick="navP(-1)">‹</button><span class="plabel">' + lbl + '</span><button class="arrow" onclick="navP(1)">›</button></div>';
 
-function buildRows(dates,filter){
-  var td=getToday(),rows=dates.map(function(date){
-    var s=calcDay(date,date===td),d=parseD(date),di=d.getDay(),sp=getSp(date),exp=expMins(date);
-    return{date:date,lbl:DIAS[di]+' '+d.getDate(),h:s.net/60,net:s.net,exp:exp,eH:exp/60,isT:date===td,wknd:di===0||di===6,sp:sp,off:sp==='vacaciones'||sp==='festivo'||di===0||di===6};
+  if (resMode === 'range') {
+    nav = '<div class="range-pickers"><div class="fg"><label>Desde</label><input type="date" value="' + rFrom + '" onchange="setR(\'f\',this.value)"></div><div class="fg"><label>Hasta</label><input type="date" value="' + rTo + '" onchange="setR(\'t\',this.value)"></div></div>';
+  }
+
+  var td = getToday(), exp = 0, act = 0, vc = 0, ft = 0, wd = 0, totalTray = 0, lc = { oficina: 0, teletrabajo: 0, viaje: 0 };
+  dates.forEach(function(d) {
+    var sp = _specialDays[d]; if (sp === 'vacaciones') vc++; if (sp === 'festivo') ft++;
+    exp += expMins(d);
+    var s = calcDay(d, d === td); act += s.net; totalTray += s.trayecto; if (s.net > 0) wd++;
+    var dl = getDayLugar(d); if (dl) lc[dl]++;
   });
-  if(filter)rows=rows.filter(function(r){return r.net>0||r.exp>0});
-  return rows;
+  var diff = act - exp, avg = wd > 0 ? Math.round(act / wd) : 0;
+
+  var balCard = '<div class="balance-card"><div class="bv ' + balC(diff) + '">' + fmtBal(diff) + '</div><div class="bl">Balance del período</div></div>';
+
+  var statsH = '<div class="sum-stats"><div class="st"><div class="sv">' + m2sh(act) + '</div><div class="sl">Trabajadas</div></div><div class="st"><div class="sv">' + m2sh(exp) + '</div><div class="sl">Objetivo</div></div><div class="st"><div class="sv">' + wd + '</div><div class="sl">Días</div></div><div class="st"><div class="sv">' + m2sh(avg) + '</div><div class="sl">Media</div></div></div>';
+  if (totalTray > 0) statsH += '<div class="sum-stats"><div class="st"><div class="sv">' + m2sh(totalTray) + '</div><div class="sl">Trayecto total</div></div><div class="st"><div class="sv">' + m2sh(act - totalTray) + '</div><div class="sl">Trabajo efectivo</div></div></div>';
+
+  var tags = [];
+  if (vc > 0) tags.push('🏖 ' + vc);
+  if (ft > 0) tags.push('🎉 ' + ft);
+  if (lc.oficina > 0) tags.push('🏢 ' + lc.oficina);
+  if (lc.teletrabajo > 0) tags.push('🏠 ' + lc.teletrabajo);
+  if (lc.viaje > 0) tags.push('✈️ ' + lc.viaje);
+  if (tags.length) statsH += '<div style="text-align:center;font-size:12px;color:var(--text-dim);margin-bottom:14px">' + tags.join(' · ') + '</div>';
+
+  // Chart
+  var rows = dates.map(function(date) {
+    var s = calcDay(date, date === td), d = parseD(date), di = d.getDay(), eM = expMins(date);
+    return { date: date, lbl: DIAS[di] + ' ' + d.getDate(), h: s.net / 60, net: s.net, exp: eM, eH: eM / 60, isT: date === td };
+  }).filter(function(r) { return resMode === 'week' || r.net > 0 || r.exp > 0; });
+
+  var maxH = 0, maxE = 0;
+  rows.forEach(function(r) { if (r.h > maxH) maxH = r.h; if (r.eH > maxE) maxE = r.eH; });
+  var sc = Math.max(maxH, maxE, 8);
+  var chartHTML = '<div class="chart">' + rows.map(function(r) {
+    var pct = r.h > 0 ? Math.max(2, (r.h / sc) * 100) : 0;
+    var tPct = r.eH > 0 ? (r.eH / sc) * 100 : 0;
+    var bc = r.net >= r.exp && r.net > 0 ? 'met' : 'under';
+    var cls = r.isT ? 'today' : (r.net === 0 && r.exp > 0 ? 'missed' : '');
+    var vt = r.net > 0 ? m2sh(r.net) : '--';
+    var tl = tPct > 0 ? '<div class="chart-target" style="left:' + tPct + '%"></div>' : '';
+    return '<div class="chart-row ' + cls + '"><span class="chart-label">' + r.lbl + '</span><div class="chart-bar-wrap">' + tl + '<div class="chart-bar ' + bc + '" style="width:' + pct + '%"></div></div><span class="chart-val">' + vt + '</span></div>';
+  }).join('') + '</div>';
+
+  el.innerHTML = pTabs + nav + balCard + statsH + chartHTML;
 }
 
-function renderMonth(el){
-  var info=monthInfo(monthOff),b=periodBal(info.dates,true),rows=buildRows(info.dates,true);
-  el.innerHTML=pTabsH()+'<div class="period-nav"><button class="arrow" onclick="navP(-1)">‹</button><span class="plabel">'+info.label+'</span><button class="arrow" onclick="navP(1)">›</button></div>'+balCardH(b)+sumStatsH(b)+chartH(rows)+'<button class="copy-btn" onclick="copySum(\'month\')">📋 Copiar resumen</button>';
-}
-function renderWeek(el){
-  var ds=weekDates(weekOff),lbl=fmtDS(ds[0])+' – '+fmtDS(ds[6]),b=periodBal(ds,true),rows=buildRows(ds,false);
-  el.innerHTML=pTabsH()+'<div class="period-nav"><button class="arrow" onclick="navP(-1)">‹</button><span class="plabel">'+lbl+'</span><button class="arrow" onclick="navP(1)">›</button></div>'+balCardH(b)+sumStatsH(b)+chartH(rows)+'<button class="copy-btn" onclick="copySum(\'week\')">📋 Copiar resumen</button>';
-}
-function renderRange(el){
-  if(!rFrom){var n=new Date();rFrom=fmtD(new Date(n.getFullYear(),n.getMonth(),1));rTo=getToday()}
-  var pk='<div class="range-pickers"><div class="fg"><label>Desde</label><input type="date" value="'+rFrom+'" onchange="setR(\'f\',this.value)"></div><div class="fg"><label>Hasta</label><input type="date" value="'+rTo+'" onchange="setR(\'t\',this.value)"></div></div>';
-  var c='';
-  if(rFrom&&rTo&&rFrom<=rTo){var ds=rangeDates(rFrom,rTo),b=periodBal(ds,true),rows=buildRows(ds,true);c=balCardH(b)+sumStatsH(b)+chartH(rows)+'<button class="copy-btn" onclick="copySum(\'range\')">📋 Copiar resumen</button>'}
-  el.innerHTML=pTabsH()+pk+c;
-}
-function setR(w,v){if(w==='f')rFrom=v;else rTo=v;renderRes()}
-function setRM(m){resMode=m;weekOff=0;monthOff=0;renderRes()}
-function navP(d){if(resMode==='week')weekOff+=d;else if(resMode==='month')monthOff+=d;renderRes()}
+function setR(w, v) { if (w === 'f') rFrom = v; else rTo = v; renderRes(); }
+function setRM(m) { resMode = m; weekOff = 0; monthOff = 0; renderRes(); }
+function navP(d) { if (resMode === 'week') weekOff += d; else if (resMode === 'month') monthOff += d; renderRes(); }
 
-function copySum(mode){
-  var text='VolpakTime\n',dates,lbl,td=getToday();
-  if(mode==='week'){dates=weekDates(weekOff);lbl='Semana: '+fmtDS(dates[0])+' – '+fmtDS(dates[6])}
-  else if(mode==='month'){var info=monthInfo(monthOff);dates=info.dates;lbl=info.label}
-  else{dates=rangeDates(rFrom,rTo);lbl=fmtDS(rFrom)+' – '+fmtDS(rTo)}
-  text+=lbl+'\n\n';var b=periodBal(dates,true);
-  dates.forEach(function(date){
-    var d=parseD(date),s=calcDay(date,date===td),sp=getSp(date),exp=expMins(date),dl=getDayLugar(date);
-    var pre=DIAS[d.getDay()]+' '+d.getDate()+': ';
-    if(sp==='vacaciones')text+=pre+'Vacaciones\n';
-    else if(sp==='festivo')text+=pre+'Festivo\n';
-    else if(s.net>0){
-      var lugarTxt=dl&&LUGARES[dl]?' ['+LUGARES[dl].label+']':'';
-      text+=pre+m2s(s.net)+(exp>0?' / '+m2s(exp):'')+lugarTxt+'\n';
+// ═══════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════
+async function renderAdmin() {
+  var el = document.getElementById('v-admin');
+  if (!el) return;
+
+  var tabs = '<div class="period-tabs" style="margin-bottom:16px">' +
+    '<button ' + (adminTab === 'dashboard' ? 'class="active"' : '') + ' onclick="setAdminTab(\'dashboard\')">Panel</button>' +
+    '<button ' + (adminTab === 'users' ? 'class="active"' : '') + ' onclick="setAdminTab(\'users\')">Usuarios</button>' +
+    '<button ' + (adminTab === 'trips' ? 'class="active"' : '') + ' onclick="setAdminTab(\'trips\')">Viajes</button>' +
+    '</div>';
+
+  el.innerHTML = tabs + '<div id="admin-content"></div>';
+
+  if (adminTab === 'dashboard') await renderDashboard();
+  else if (adminTab === 'users') await renderUsers();
+  else if (adminTab === 'trips') await renderTrips();
+}
+
+function setAdminTab(t) { adminTab = t; renderAdmin(); }
+
+// Dashboard
+async function renderDashboard() {
+  var cont = document.getElementById('admin-content');
+  try {
+    var data = await api('/admin/dashboard');
+    var h = '<div class="section-label">Estado de hoy</div>';
+    data.forEach(function(u) {
+      var ents = u.today_entries || [];
+      var statusTxt = 'Sin fichar', dotColor = 'var(--idle)';
+      if (ents.length) {
+        var last = ents[ents.length - 1];
+        if (last.type === 'entrada' || last.type === 'vuelta') { statusTxt = 'Trabajando'; dotColor = 'var(--working)'; }
+        else if (last.type === 'pausa') { statusTxt = 'En pausa'; dotColor = 'var(--on-break)'; }
+        else if (last.type === 'trayecto_inicio') { statusTxt = 'En trayecto'; dotColor = 'var(--lugar-viaje)'; }
+        else if (last.type === 'salida') { statusTxt = 'Finalizado'; dotColor = 'var(--done)'; }
+      }
+      h += '<div class="user-row"><div class="user-avatar">' + u.name.charAt(0).toUpperCase() + '</div><div class="user-info"><div class="user-name">' + u.name + '</div><div class="user-email">' + u.email + '</div></div><div class="dash-status"><span class="user-status-dot" style="background:' + dotColor + ';display:inline-block;vertical-align:middle;margin-right:4px"></span>' + statusTxt + '</div></div>';
+    });
+    cont.innerHTML = '<div class="admin-card">' + h + '</div>';
+  } catch(e) { cont.innerHTML = '<div class="log-empty">Error al cargar</div>'; }
+}
+
+// Users
+async function renderUsers() {
+  var cont = document.getElementById('admin-content');
+  try {
+    adminUsers = await api('/admin/users');
+    var h = '<div class="section-label">Usuarios registrados</div>';
+
+    // Create user form
+    h += '<div class="form-card" id="create-user-form" style="display:none"><h3>Crear usuario</h3>' +
+      '<div class="fg"><label>Nombre</label><input type="text" id="new-name"></div>' +
+      '<div class="fg"><label>Email</label><input type="email" id="new-email"></div>' +
+      '<div class="fg"><label>Contraseña</label><input type="password" id="new-pass"></div>' +
+      '<div class="fg"><label>Rol</label><select id="new-role"><option value="worker">Worker</option><option value="admin">Admin</option></select></div>' +
+      '<button class="btn-submit" onclick="createUser()">Crear usuario</button></div>';
+
+    h += '<button class="btn-add" style="width:100%;margin-bottom:14px;padding:12px" onclick="document.getElementById(\'create-user-form\').style.display=document.getElementById(\'create-user-form\').style.display===\'none\'?\'block\':\'none\'">+ Nuevo usuario</button>';
+
+    adminUsers.forEach(function(u) {
+      var roleCls = u.role === 'admin' ? 'role-admin' : 'role-worker';
+      h += '<div class="user-row"><div class="user-avatar">' + u.name.charAt(0).toUpperCase() + '</div><div class="user-info"><div class="user-name">' + u.name + '</div><div class="user-email">' + u.email + '</div></div><span class="user-role ' + roleCls + '">' + u.role + '</span>' +
+        '<button class="log-del" onclick="toggleUser(' + u.id + ',' + u.active + ')" title="' + (u.active ? 'Desactivar' : 'Activar') + '" style="color:' + (u.active ? 'var(--danger)' : 'var(--working)') + ';opacity:.7">' + (u.active ? '✕' : '✓') + '</button></div>';
+    });
+    cont.innerHTML = h;
+  } catch(e) { cont.innerHTML = '<div class="log-empty">Error al cargar usuarios</div>'; }
+}
+
+async function createUser() {
+  var name = document.getElementById('new-name').value.trim();
+  var email = document.getElementById('new-email').value.trim();
+  var pass = document.getElementById('new-pass').value;
+  var role = document.getElementById('new-role').value;
+  if (!name || !email || !pass) { toast('Rellena todos los campos'); return; }
+  if (pass.length < 8) { toast('Contraseña mínimo 8 caracteres'); return; }
+  try {
+    await api('/admin/users', { method: 'POST', body: { name: name, email: email, password: pass, role: role } });
+    toast('Usuario creado');
+    renderUsers();
+  } catch(e) { toast(e.error || 'Error al crear usuario'); }
+}
+
+async function toggleUser(id, active) {
+  var msg = active ? '¿Desactivar este usuario?' : '¿Reactivar este usuario?';
+  var ok = await confirmDlg(msg, active ? 'Desactivar' : 'Activar', active ? 'dlg-danger' : 'dlg-ok');
+  if (!ok) return;
+  try {
+    await api('/admin/users/' + id, { method: 'PATCH', body: { active: !active } });
+    toast(active ? 'Usuario desactivado' : 'Usuario activado');
+    renderUsers();
+  } catch(e) { toast('Error'); }
+}
+
+// Trips
+async function renderTrips() {
+  var cont = document.getElementById('admin-content');
+  try {
+    if (!adminUsers.length) adminUsers = await api('/admin/users');
+    var trips = await api('/trips');
+    var userOpts = adminUsers.filter(function(u) { return u.active; }).map(function(u) { return '<option value="' + u.id + '">' + u.name + '</option>'; }).join('');
+
+    var h = '<div class="form-card" id="create-trip-form" style="display:none"><h3>Crear viaje</h3>' +
+      '<div class="fg"><label>Técnico</label><select id="trip-user">' + userOpts + '</select></div>' +
+      '<div class="fg"><label>Fecha inicio</label><input type="date" id="trip-start"></div>' +
+      '<div class="fg"><label>Fecha fin</label><input type="date" id="trip-end"></div>' +
+      '<div class="fg"><label>Cliente</label><input type="text" id="trip-client"></div>' +
+      '<div class="fg"><label>Destino</label><input type="text" id="trip-dest"></div>' +
+      '<div class="fg"><label>Proyecto</label><input type="text" id="trip-project"></div>' +
+      '<div class="fg"><label>Máquina</label><input type="text" id="trip-machine"></div>' +
+      '<div class="fg"><label>Notas</label><input type="text" id="trip-notes"></div>' +
+      '<button class="btn-submit" onclick="createTrip()">Crear viaje</button></div>';
+
+    h += '<button class="btn-add" style="width:100%;margin-bottom:14px;padding:12px" onclick="document.getElementById(\'create-trip-form\').style.display=document.getElementById(\'create-trip-form\').style.display===\'none\'?\'block\':\'none\'">+ Nuevo viaje</button>';
+
+    h += '<div class="section-label">Viajes</div>';
+    if (!trips.length) h += '<div class="log"><div class="log-empty">No hay viajes</div></div>';
+    trips.forEach(function(t) {
+      h += '<div class="trip-card"><div class="trip-header"><div><div class="trip-client">' + t.client_name + '</div><div class="trip-dest">📍 ' + t.destination + '</div></div><div class="trip-dates">' + fmtDS(t.start_date.slice(0, 10)) + ' – ' + fmtDS(t.end_date.slice(0, 10)) + '</div></div>';
+      h += '<div class="trip-detail">👤 ' + (t.user_name || '') + (t.project ? ' · 📋 ' + t.project : '') + (t.machine ? ' · ⚙️ ' + t.machine : '') + '</div>';
+      if (t.notes) h += '<div class="trip-detail" style="margin-top:4px">📝 ' + t.notes + '</div>';
+      h += '<div class="trip-actions"><button onclick="deleteTrip(' + t.id + ')">Eliminar</button></div></div>';
+    });
+    cont.innerHTML = h;
+  } catch(e) { cont.innerHTML = '<div class="log-empty">Error al cargar viajes</div>'; }
+}
+
+async function createTrip() {
+  var userId = document.getElementById('trip-user').value;
+  var start = document.getElementById('trip-start').value;
+  var end = document.getElementById('trip-end').value;
+  var client = document.getElementById('trip-client').value.trim();
+  var dest = document.getElementById('trip-dest').value.trim();
+  var project = document.getElementById('trip-project').value.trim();
+  var machine = document.getElementById('trip-machine').value.trim();
+  var notes = document.getElementById('trip-notes').value.trim();
+  if (!userId || !start || !end || !client || !dest) { toast('Rellena los campos obligatorios'); return; }
+
+  try {
+    await api('/trips', { method: 'POST', body: {
+      user_id: parseInt(userId), start_date: start, end_date: end,
+      client_name: client, destination: dest, project: project || undefined, machine: machine || undefined, notes: notes || undefined
+    }});
+
+    // Mark trip days as special
+    var dates = rangeDates(start, end);
+    var weekdayDates = dates.filter(function(d) { var dow = parseD(d).getDay(); return dow !== 0 && dow !== 6; });
+    if (weekdayDates.length) {
+      await api('/special-days/bulk', { method: 'POST', body: { user_id: parseInt(userId), dates: weekdayDates, type: 'viaje' } });
     }
-    else{var dow=d.getDay();if(dow!==0&&dow!==6&&date<=td)text+=pre+'Sin fichar\n'}
-  });
-  text+='\nTrabajadas: '+m2s(b.act)+'\nObjetivo: '+m2s(b.exp)+'\nBalance: '+fmtBal(b.diff);
-  if(b.days>0)text+='\nMedia: '+m2s(Math.round(b.act/b.days))+'/día';
-  if(b.vac>0)text+='\nVacaciones: '+b.vac+' días';
-  if(b.fest>0)text+='\nFestivos: '+b.fest+' días';
-  if(b.lugares.volpak>0)text+='\nDías Volpak: '+b.lugares.volpak;
-  if(b.lugares.teletrabajo>0)text+='\nDías Teletrabajo: '+b.lugares.teletrabajo;
-  if(b.lugares.viaje>0)text+='\nDías Viaje: '+b.lugares.viaje;
-  copyText(text);
+
+    toast('Viaje creado');
+    renderTrips();
+  } catch(e) { toast(e.error || 'Error al crear viaje'); }
 }
 
-// ─── TABS ───
-function switchTab(tab){
-  currentTab=tab;if(_storageOK){try{localStorage.setItem(SK_TAB,tab)}catch(e){}}
-  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});
-  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active')});
-  document.getElementById({fichar:'v-fichar',cal:'v-cal',resumen:'v-resumen'}[tab]).classList.add('active');
-  clearInterval(timer);timer=null;
-  if(tab==='fichar')renderFichar();else if(tab==='cal')renderCal();else renderRes();
+async function deleteTrip(id) {
+  var ok = await confirmDlg('¿Eliminar este viaje?');
+  if (!ok) return;
+  try {
+    await api('/trips/' + id, { method: 'DELETE' });
+    toast('Viaje eliminado');
+    renderTrips();
+  } catch(e) { toast('Error al eliminar'); }
 }
-document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){switchTab(b.dataset.tab)})});
-switchTab(currentTab);
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+(async function() {
+  var t = loadTokens();
+  if (t && t.user) {
+    _user = t.user;
+    await initApp();
+  } else {
+    renderLogin();
+  }
+})();
 </script>
 </body>
 </html>
