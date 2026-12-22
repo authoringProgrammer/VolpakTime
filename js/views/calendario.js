@@ -78,7 +78,7 @@ function renderDetail(date) {
   const dl = getDayLugar(date);
   const dayLbl = sp === 'vacaciones' ? '🏖 Vacaciones' : sp === 'festivo' ? '🎉 Festivo' : sp === 'baja' ? '🏥 Baja' : sp === 'viaje' ? '✈️ Viaje' : 'Laboral';
 
-  let h = `<div class="day-detail" style="background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px"><div style="font-size:15px;font-weight:700;margin-bottom:2px">${fmtDD(date)}</div><div style="font-size:12px;color:var(--text-dim);margin-bottom:12px">${dayLbl}${dl && LUGARES[dl] ? ' · ' + LUGARES[dl].icon + ' ' + LUGARES[dl].label : ''}${exp > 0 ? ' · Objetivo: ' + m2sh(exp) + '' : ''}</div>`;
+  let h = `<div class="day-detail"><div style="font-size:16px;font-weight:700;margin-bottom:3px">${fmtDD(date)}</div><div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;font-weight:500">${dayLbl}${dl && LUGARES[dl] ? ' · ' + LUGARES[dl].icon + ' ' + LUGARES[dl].label : ''}${exp > 0 ? ' · Objetivo: ' + m2sh(exp) : ''}</div>`;
 
   if (ents.length) {
     h += '<div class="log">';

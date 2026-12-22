@@ -4,7 +4,7 @@ import { state } from '../state.js';
 export function renderLogin(onSuccess) {
   document.getElementById('app').innerHTML = `
     <div class="login-wrap"><div class="login-card">
-      <h1>VOLPAK<em>TIME</em></h1>
+      <img src="img/volpak-logo.svg" alt="Volpak" class="login-logo">
       <div class="sub">Control horario</div>
       <div class="fg"><label>Email</label><input type="email" id="login-email" autocomplete="email"></div>
       <div class="fg"><label>Contraseña</label><input type="password" id="login-pass" autocomplete="current-password"></div>

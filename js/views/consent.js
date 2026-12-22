@@ -5,7 +5,7 @@ import { toast } from '../components/dialogs.js';
 export function renderConsent(onAccept) {
   document.getElementById('app').innerHTML = `
     <div class="consent-wrap"><div class="consent-card">
-      <h2>📍 Uso de geolocalización</h2>
+      <h2>📍 Geolocalización</h2>
       <p>De acuerdo con la <span class="imp">LOPDGDD</span> y el <span class="imp">RGPD</span>, te informamos sobre el uso de la geolocalización en esta aplicación:</p>
       <ul>
         <li><span class="imp">Qué datos se recogen:</span> coordenadas GPS, precisión y hora, únicamente en el momento del fichaje.</li>

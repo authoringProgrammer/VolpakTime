@@ -34,7 +34,7 @@ function renderAppShell() {
   const isAdmin = state.user?.role === 'admin';
   document.getElementById('app').innerHTML = `
     <header>
-      VOLPAK<em>TIME</em>
+      <img src="img/volpak-logo.svg" alt="Volpak" class="header-logo">
       <button class="header-btn logout-btn" id="btn-logout" title="Cerrar sesión">⏻</button>
     </header>
     <main>
