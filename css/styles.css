@@ -83,6 +83,9 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px c
 .login-btn:active{transform:scale(.98);background:var(--primary-dark)}
 .login-btn:disabled{opacity:.5;transform:none}
 .login-error{color:var(--danger);font-size:13px;margin-top:14px;min-height:20px;font-weight:500}
+.login-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text-muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.sso-btn{display:flex;align-items:center;justify-content:center}
 
 /* ─── Consent ─── */
 .consent-wrap{display:flex;align-items:flex-start;justify-content:center;height:100%;padding:24px;overflow-y:auto}
