@@ -30,7 +30,7 @@ router.get('/mine', async (req, res) => {
 router.get(
   '/',
   requireRole('admin'),
-  query('user_id').optional().isInt(),
+  query('user_id').optional().isUUID(),
   async (req, res) => {
     let sql = `SELECT sd.*, u.name AS user_name
                FROM special_days sd JOIN users u ON u.id = sd.user_id`;
@@ -51,7 +51,7 @@ router.get(
 router.post(
   '/',
   requireRole('admin'),
-  body('user_id').isInt(),
+  body('user_id').isUUID(),
   body('day_date').isDate(),
   body('type').isIn(['vacaciones', 'festivo', 'viaje', 'baja']),
   async (req, res) => {
@@ -72,11 +72,12 @@ router.post(
   }
 );
 
-// Admin: bulk create special days (e.g. vacation range)
+// Admin: bulk create special days
 router.post(
   '/bulk',
   requireRole('admin'),
-  body('user_id').isInt(),
+  body('user_ids').isArray({ min: 1 }),
+  body('user_ids.*').isUUID(),
   body('dates').isArray({ min: 1 }),
   body('dates.*').isDate(),
   body('type').isIn(['vacaciones', 'festivo', 'viaje', 'baja']),
@@ -84,18 +85,20 @@ router.post(
     const errors = validationResult(req);
     if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
 
-    const { user_id, dates, type } = req.body;
+    const { user_ids, dates, type } = req.body;
     const results = [];
 
-    for (const day_date of dates) {
-      const { rows } = await pool.query(
-        `INSERT INTO special_days (user_id, day_date, type, set_by)
-         VALUES ($1, $2, $3, $4)
-         ON CONFLICT (user_id, day_date) DO UPDATE SET type = $3, set_by = $4
-         RETURNING *`,
-        [user_id, day_date, type, req.user.id]
-      );
-      results.push(rows[0]);
+    for (const user_id of user_ids) {
+      for (const day_date of dates) {
+        const { rows } = await pool.query(
+          `INSERT INTO special_days (user_id, day_date, type, set_by)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (user_id, day_date) DO UPDATE SET type = $3, set_by = $4
+           RETURNING *`,
+          [user_id, day_date, type, req.user.id]
+        );
+        results.push(rows[0]);
+      }
     }
 
     res.status(201).json(results);
@@ -106,7 +109,7 @@ router.post(
 router.delete(
   '/:id',
   requireRole('admin'),
-  param('id').isInt(),
+  param('id').isUUID(),
   async (req, res) => {
     const { rowCount } = await pool.query('DELETE FROM special_days WHERE id = $1', [req.params.id]);
     if (!rowCount) return res.status(404).json({ error: 'Día especial no encontrado' });

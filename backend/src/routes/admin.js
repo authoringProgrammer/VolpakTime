@@ -47,7 +47,7 @@ router.post(
 
 router.patch(
   '/users/:id',
-  param('id').isInt(),
+  param('id').isUUID(),
   body('name').optional().trim().notEmpty(),
   body('role').optional().isIn(['admin', 'worker']),
   body('active').optional().isBoolean(),
@@ -91,7 +91,7 @@ router.patch(
 
 router.get(
   '/users/:id/entries',
-  param('id').isInt(),
+  param('id').isUUID(),
   query('from').optional().isDate(),
   query('to').optional().isDate(),
   async (req, res) => {
@@ -130,5 +130,121 @@ router.get('/dashboard', async (_req, res) => {
   `);
   res.json(rows);
 });
+
+// --- Map: entries with geolocation ---
+
+router.get(
+  '/geo-entries',
+  query('user_id').optional().isUUID(),
+  query('from').optional().isDate(),
+  query('to').optional().isDate(),
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
+
+    let sql = `SELECT te.id, te.entry_date, te.type, te.time, te.work_mode,
+                      te.latitude, te.longitude, te.accuracy, te.is_manual,
+                      te.created_at, te.modified_at,
+                      u.name AS user_name, u.email AS user_email
+               FROM time_entries te
+               JOIN users u ON u.id = te.user_id
+               WHERE te.latitude IS NOT NULL`;
+    const params = [];
+
+    if (req.query.user_id) {
+      params.push(req.query.user_id);
+      sql += ` AND te.user_id = $${params.length}`;
+    }
+    if (req.query.from) {
+      params.push(req.query.from);
+      sql += ` AND te.entry_date >= $${params.length}`;
+    }
+    if (req.query.to) {
+      params.push(req.query.to);
+      sql += ` AND te.entry_date <= $${params.length}`;
+    }
+
+    sql += ' ORDER BY te.entry_date DESC, te.time DESC';
+    const { rows } = await pool.query(sql, params);
+    res.json(rows);
+  }
+);
+
+// --- Import legacy JSON data ---
+
+router.post(
+  '/import',
+  body('user_id').isUUID(),
+  body('data').isObject(),
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
+
+    const { user_id, data } = req.body;
+    const client = await pool.connect();
+    let entryCount = 0, specialCount = 0;
+
+    try {
+      await client.query('BEGIN');
+
+      // Import entries
+      const entries = data.entries || {};
+      for (const [date, dayEntries] of Object.entries(entries)) {
+        for (const e of dayEntries) {
+          const type = e.tipo === 'entrada' ? 'entrada'
+            : e.tipo === 'pausa' ? 'pausa'
+            : e.tipo === 'vuelta' ? 'vuelta'
+            : e.tipo === 'salida' ? 'salida'
+            : e.tipo === 'trayecto_inicio' ? 'trayecto_inicio'
+            : e.tipo === 'trayecto_fin' ? 'trayecto_fin'
+            : null;
+          if (!type) continue;
+
+          await client.query(
+            `INSERT INTO time_entries (user_id, entry_date, type, time, auto, is_manual)
+             VALUES ($1, $2, $3, $4, $5, $6)`,
+            [user_id, date, type, e.hora + ':00', e.auto !== false, e.auto === false]
+          );
+          entryCount++;
+        }
+      }
+
+      // Import special days
+      const special = data.special || {};
+      for (const [date, type] of Object.entries(special)) {
+        const validTypes = ['vacaciones', 'festivo', 'viaje', 'baja'];
+        if (!validTypes.includes(type)) continue;
+
+        await client.query(
+          `INSERT INTO special_days (user_id, day_date, type, set_by)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (user_id, day_date) DO UPDATE SET type = $3`,
+          [user_id, date, type, req.user.id]
+        );
+        specialCount++;
+      }
+
+      // Import schedule
+      if (data.schedule) {
+        const lj = data.schedule.lj || 510;
+        const v = data.schedule.v || 360;
+        await client.query(
+          `INSERT INTO schedules (user_id, mon_thu_minutes, fri_minutes)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (user_id) DO UPDATE SET mon_thu_minutes = $2, fri_minutes = $3`,
+          [user_id, lj, v]
+        );
+      }
+
+      await client.query('COMMIT');
+      res.json({ ok: true, entries_imported: entryCount, special_days_imported: specialCount });
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+);
 
 module.exports = router;

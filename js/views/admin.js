@@ -1,7 +1,23 @@
 import { api } from '../api.js';
 import { state } from '../state.js';
-import { fmtDS, parseD, rangeDates } from '../helpers.js';
+import { fmtDS, fmtDD, parseD, rangeDates, TIPOS } from '../helpers.js';
 import { toast, confirmDlg } from '../components/dialogs.js';
+
+let leafletLoaded = false;
+
+function loadLeaflet() {
+  if (leafletLoaded) return Promise.resolve();
+  return new Promise((resolve) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(link);
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.onload = () => { leafletLoaded = true; resolve(); };
+    document.head.appendChild(script);
+  });
+}
 
 export async function renderAdmin() {
   const el = document.getElementById('v-admin');
@@ -13,6 +29,8 @@ export async function renderAdmin() {
       <button ${at === 'dashboard' ? 'class="active"' : ''} data-at="dashboard">Panel</button>
       <button ${at === 'users' ? 'class="active"' : ''} data-at="users">Usuarios</button>
       <button ${at === 'trips' ? 'class="active"' : ''} data-at="trips">Viajes</button>
+      <button ${at === 'map' ? 'class="active"' : ''} data-at="map">Mapa</button>
+      <button ${at === 'import' ? 'class="active"' : ''} data-at="import">Importar</button>
     </div>
     <div id="admin-content"></div>`;
 
@@ -23,6 +41,8 @@ export async function renderAdmin() {
   if (at === 'dashboard') await renderDashboard();
   else if (at === 'users') await renderUsers();
   else if (at === 'trips') await renderTrips();
+  else if (at === 'map') await renderMap();
+  else if (at === 'import') await renderImport();
 }
 
 // ─── Dashboard ───
@@ -84,7 +104,6 @@ async function renderUsers() {
 
     cont.innerHTML = h;
 
-    // Bind events
     document.getElementById('btn-toggle-form').onclick = () => {
       const form = document.getElementById('create-user-form');
       form.style.display = form.style.display === 'none' ? 'block' : 'none';
@@ -106,7 +125,7 @@ async function renderUsers() {
 
     cont.querySelectorAll('[data-toggle]').forEach(btn => {
       btn.onclick = async () => {
-        const id = parseInt(btn.dataset.toggle);
+        const id = btn.dataset.toggle;
         const active = btn.dataset.active === 'true';
         const msg = active ? '¿Desactivar este usuario?' : '¿Reactivar este usuario?';
         const ok = await confirmDlg(msg, active ? 'Desactivar' : 'Activar', active ? 'dlg-danger' : 'dlg-ok');
@@ -121,19 +140,87 @@ async function renderUsers() {
   } catch (e) { cont.innerHTML = '<div class="log-empty">Error al cargar usuarios</div>'; }
 }
 
-// ─── Trips ───
+// ─── Trips (multi-user) ───
+
+function renderUserPicker(containerId, users) {
+  const container = document.getElementById(containerId);
+  const selected = new Set();
+
+  function render() {
+    container.innerHTML = `
+      <div class="user-picker">
+        <div class="user-picker-input-wrap">
+          <input type="text" id="${containerId}-search" placeholder="Buscar técnico..." autocomplete="off"
+            style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--surface-alt);color:var(--text)">
+        </div>
+        <div id="${containerId}-results" style="max-height:150px;overflow-y:auto;display:none"></div>
+        <div id="${containerId}-selected" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+      </div>`;
+
+    const selDiv = document.getElementById(`${containerId}-selected`);
+    for (const uid of selected) {
+      const u = users.find(x => x.id === uid);
+      if (!u) continue;
+      const chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--primary-soft);color:var(--primary);border-radius:12px;font-size:12px;font-weight:600';
+      chip.innerHTML = `${u.name} <span style="cursor:pointer;opacity:.6" data-remove="${uid}">✕</span>`;
+      selDiv.appendChild(chip);
+    }
+
+    selDiv.querySelectorAll('[data-remove]').forEach(el => {
+      el.onclick = () => { selected.delete(el.dataset.remove); render(); };
+    });
+
+    const searchInput = document.getElementById(`${containerId}-search`);
+    const resultsDiv = document.getElementById(`${containerId}-results`);
+
+    searchInput.onfocus = () => showResults(searchInput.value);
+    searchInput.oninput = () => showResults(searchInput.value);
+
+    function showResults(q) {
+      const filtered = users.filter(u =>
+        u.active && !selected.has(u.id) &&
+        (u.name.toLowerCase().includes(q.toLowerCase()) || u.email.toLowerCase().includes(q.toLowerCase()))
+      );
+      if (!filtered.length) { resultsDiv.style.display = 'none'; return; }
+      resultsDiv.style.display = 'block';
+      resultsDiv.innerHTML = filtered.map(u =>
+        `<div data-pick="${u.id}" style="padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13px">
+          <strong>${u.name}</strong> <span style="color:var(--text-dim)">${u.email}</span>
+        </div>`
+      ).join('');
+      resultsDiv.querySelectorAll('[data-pick]').forEach(el => {
+        el.onclick = () => {
+          selected.add(el.dataset.pick);
+          searchInput.value = '';
+          resultsDiv.style.display = 'none';
+          render();
+        };
+      });
+    }
+
+    document.addEventListener('click', function handler(e) {
+      if (!container.contains(e.target)) {
+        resultsDiv.style.display = 'none';
+        document.removeEventListener('click', handler);
+      }
+    });
+  }
+
+  render();
+  return { getSelected: () => [...selected] };
+}
 
 async function renderTrips() {
   const cont = document.getElementById('admin-content');
   try {
     if (!state.adminUsers.length) state.adminUsers = await api('/admin/users');
     const trips = await api('/trips');
-    const userOpts = state.adminUsers.filter(u => u.active).map(u => `<option value="${u.id}">${u.name}</option>`).join('');
 
     let h = `
       <div class="form-card" id="create-trip-form" style="display:none">
         <h3>Crear viaje</h3>
-        <div class="fg"><label>Técnico</label><select id="trip-user">${userOpts}</select></div>
+        <div class="fg"><label>Técnicos</label><div id="trip-user-picker"></div></div>
         <div class="fg"><label>Fecha inicio</label><input type="date" id="trip-start"></div>
         <div class="fg"><label>Fecha fin</label><input type="date" id="trip-end"></div>
         <div class="fg"><label>Cliente</label><input type="text" id="trip-client"></div>
@@ -148,12 +235,13 @@ async function renderTrips() {
 
     if (!trips.length) h += '<div class="log"><div class="log-empty">No hay viajes</div></div>';
     for (const t of trips) {
+      const userNames = (t.users || []).map(u => u.name).join(', ') || '—';
       h += `<div class="trip-card">
         <div class="trip-header">
           <div><div class="trip-client">${t.client_name}</div><div class="trip-dest">📍 ${t.destination}</div></div>
           <div class="trip-dates">${fmtDS(t.start_date.slice(0, 10))} – ${fmtDS(t.end_date.slice(0, 10))}</div>
         </div>
-        <div class="trip-detail">👤 ${t.user_name || ''}${t.project ? ' · 📋 ' + t.project : ''}${t.machine ? ' · ⚙️ ' + t.machine : ''}</div>
+        <div class="trip-detail">👤 ${userNames}${t.project ? ' · 📋 ' + t.project : ''}${t.machine ? ' · ⚙️ ' + t.machine : ''}</div>
         ${t.notes ? '<div class="trip-detail" style="margin-top:4px">📝 ' + t.notes + '</div>' : ''}
         <div class="trip-actions"><button data-del-trip="${t.id}">Eliminar</button></div>
       </div>`;
@@ -161,14 +249,19 @@ async function renderTrips() {
 
     cont.innerHTML = h;
 
-    // Bind events
+    let userPicker = null;
+
     document.getElementById('btn-toggle-trip-form').onclick = () => {
       const form = document.getElementById('create-trip-form');
-      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+      const show = form.style.display === 'none';
+      form.style.display = show ? 'block' : 'none';
+      if (show && !userPicker) {
+        userPicker = renderUserPicker('trip-user-picker', state.adminUsers);
+      }
     };
 
     document.getElementById('btn-create-trip').onclick = async () => {
-      const userId = document.getElementById('trip-user').value;
+      const userIds = userPicker ? userPicker.getSelected() : [];
       const start = document.getElementById('trip-start').value;
       const end = document.getElementById('trip-end').value;
       const client = document.getElementById('trip-client').value.trim();
@@ -176,11 +269,11 @@ async function renderTrips() {
       const project = document.getElementById('trip-project').value.trim();
       const machine = document.getElementById('trip-machine').value.trim();
       const notes = document.getElementById('trip-notes').value.trim();
-      if (!userId || !start || !end || !client || !dest) { toast('Rellena los campos obligatorios'); return; }
+      if (!userIds.length || !start || !end || !client || !dest) { toast('Rellena los campos obligatorios'); return; }
 
       try {
         await api('/trips', { method: 'POST', body: {
-          user_id: parseInt(userId), start_date: start, end_date: end,
+          user_ids: userIds, start_date: start, end_date: end,
           client_name: client, destination: dest,
           project: project || undefined, machine: machine || undefined, notes: notes || undefined
         }});
@@ -188,7 +281,7 @@ async function renderTrips() {
         const dates = rangeDates(start, end);
         const weekdayDates = dates.filter(d => { const dow = parseD(d).getDay(); return dow !== 0 && dow !== 6; });
         if (weekdayDates.length) {
-          await api('/special-days/bulk', { method: 'POST', body: { user_id: parseInt(userId), dates: weekdayDates, type: 'viaje' } });
+          await api('/special-days/bulk', { method: 'POST', body: { user_ids: userIds, dates: weekdayDates, type: 'viaje' } });
         }
 
         toast('Viaje creado');
@@ -208,4 +301,191 @@ async function renderTrips() {
       };
     });
   } catch (e) { cont.innerHTML = '<div class="log-empty">Error al cargar viajes</div>'; }
+}
+
+// ─── Map ───
+
+async function renderMap() {
+  const cont = document.getElementById('admin-content');
+  if (!state.adminUsers.length) {
+    try { state.adminUsers = await api('/admin/users'); } catch(e) {}
+  }
+
+  const userOpts = state.adminUsers.filter(u => u.active).map(u =>
+    `<option value="${u.id}">${u.name} (${u.email})</option>`
+  ).join('');
+
+  cont.innerHTML = `
+    <div class="form-card" style="margin-bottom:14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div class="fg"><label>Usuario</label><select id="map-user"><option value="">Todos</option>${userOpts}</select></div>
+        <div class="fg"><label>Desde</label><input type="date" id="map-from"></div>
+        <div class="fg"><label>Hasta</label><input type="date" id="map-to"></div>
+        <button class="btn-add" id="map-filter">Filtrar</button>
+      </div>
+    </div>
+    <div id="map-container" style="height:350px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;background:var(--surface)"></div>
+    <div id="map-entries" class="admin-card"></div>`;
+
+  await loadLeaflet();
+
+  const map = L.map('map-container').setView([41.5386, 2.1675], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  const markers = L.layerGroup().addTo(map);
+
+  async function loadMapData() {
+    const userId = document.getElementById('map-user').value;
+    const from = document.getElementById('map-from').value;
+    const to = document.getElementById('map-to').value;
+
+    let url = '/admin/geo-entries?';
+    if (userId) url += `user_id=${userId}&`;
+    if (from) url += `from=${from}&`;
+    if (to) url += `to=${to}&`;
+
+    try {
+      const entries = await api(url);
+      markers.clearLayers();
+
+      const entriesDiv = document.getElementById('map-entries');
+      if (!entries.length) {
+        entriesDiv.innerHTML = '<div class="log-empty">No hay fichajes con geolocalización</div>';
+        return;
+      }
+
+      const colorMap = { entrada: '#16a34a', salida: '#6b7280', pausa: '#d97706', vuelta: '#2563eb', trayecto_inicio: '#0284c7', trayecto_fin: '#0284c7' };
+      const bounds = [];
+
+      const grouped = {};
+      for (const e of entries) {
+        const key = e.entry_date.slice(0, 10);
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(e);
+      }
+
+      for (const e of entries) {
+        if (!e.latitude || !e.longitude) continue;
+        const color = colorMap[e.type] || '#999';
+        const marker = L.circleMarker([e.latitude, e.longitude], {
+          radius: 7, fillColor: color, color: '#fff', weight: 2, fillOpacity: 0.9
+        });
+        const isManual = e.is_manual ? ' <span style="color:var(--danger);font-weight:700">[MANUAL]</span>' : '';
+        const modified = e.modified_at ? `<br>Modificado: ${new Date(e.modified_at).toLocaleString('es-ES')}` : '';
+        marker.bindPopup(`
+          <strong>${e.user_name}</strong><br>
+          ${fmtDD(e.entry_date.slice(0, 10))} ${e.time.slice(0, 5)}<br>
+          ${TIPOS[e.type] || e.type}${isManual}${modified}<br>
+          <small>Precisión: ${Math.round(e.accuracy || 0)}m</small>
+        `);
+        markers.addLayer(marker);
+        bounds.push([e.latitude, e.longitude]);
+      }
+
+      if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+
+      let listH = '<h3 style="font-size:14px;margin-bottom:10px">Fichajes con ubicación</h3>';
+      for (const [date, dayEntries] of Object.entries(grouped)) {
+        listH += `<div style="font-size:12px;font-weight:700;color:var(--text-dim);margin-top:10px;margin-bottom:4px">${fmtDD(date)}</div>`;
+        for (const e of dayEntries) {
+          const isManual = e.is_manual ? ' <span style="color:var(--danger);font-size:10px;font-weight:700">[MANUAL]</span>' : '';
+          const modified = e.modified_at ? ` <span style="color:var(--text-dim);font-size:10px">· editado ${new Date(e.modified_at).toLocaleString('es-ES')}</span>` : '';
+          listH += `<div style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)">
+            <span style="font-family:var(--mono);font-weight:600">${e.time.slice(0, 5)}</span>
+            ${TIPOS[e.type] || e.type} — ${e.user_name}${isManual}${modified}
+          </div>`;
+        }
+      }
+      entriesDiv.innerHTML = listH;
+    } catch (e) {
+      document.getElementById('map-entries').innerHTML = '<div class="log-empty">Error al cargar datos</div>';
+    }
+  }
+
+  document.getElementById('map-filter').onclick = loadMapData;
+  loadMapData();
+}
+
+// ─── Import ───
+
+async function renderImport() {
+  const cont = document.getElementById('admin-content');
+  if (!state.adminUsers.length) {
+    try { state.adminUsers = await api('/admin/users'); } catch(e) {}
+  }
+
+  const userOpts = state.adminUsers.filter(u => u.active).map(u =>
+    `<option value="${u.id}">${u.name} (${u.email})</option>`
+  ).join('');
+
+  cont.innerHTML = `
+    <div class="form-card">
+      <h3>Importar datos JSON (formato anterior)</h3>
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px;line-height:1.5">
+        Selecciona el usuario al que importar los datos y el archivo JSON exportado de la versión anterior de VolpakTime.
+        Se importarán los fichajes, días especiales y la jornada laboral.
+      </p>
+      <div class="fg"><label>Usuario destino</label><select id="import-user">${userOpts}</select></div>
+      <div class="fg" style="margin-top:12px">
+        <label>Archivo JSON</label>
+        <input type="file" id="import-file" accept=".json" style="padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--text);font-size:14px">
+      </div>
+      <div id="import-preview" style="margin-top:12px;display:none;font-size:13px;color:var(--text-dim);background:var(--surface-alt);padding:12px;border-radius:var(--radius-sm)"></div>
+      <button class="btn-submit" id="btn-import" style="margin-top:14px" disabled>Importar datos</button>
+      <div id="import-result" style="margin-top:12px;font-size:13px"></div>
+    </div>`;
+
+  let importData = null;
+
+  document.getElementById('import-file').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        importData = JSON.parse(ev.target.result);
+        const entries = importData.entries || {};
+        const entryCount = Object.values(entries).reduce((sum, arr) => sum + arr.length, 0);
+        const specialCount = Object.keys(importData.special || {}).length;
+        const preview = document.getElementById('import-preview');
+        preview.style.display = 'block';
+        preview.innerHTML = `<strong>Vista previa:</strong><br>
+          Fichajes: ${entryCount} registros en ${Object.keys(entries).length} días<br>
+          Días especiales: ${specialCount}<br>
+          ${importData.schedule ? `Jornada: L-J ${importData.schedule.lj || 510}min, V ${importData.schedule.v || 360}min` : 'Sin datos de jornada'}`;
+        document.getElementById('btn-import').disabled = false;
+      } catch (err) {
+        toast('El archivo no es un JSON válido');
+        importData = null;
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  document.getElementById('btn-import').onclick = async () => {
+    if (!importData) return;
+    const userId = document.getElementById('import-user').value;
+    if (!userId) { toast('Selecciona un usuario'); return; }
+
+    const btn = document.getElementById('btn-import');
+    btn.disabled = true;
+    btn.textContent = 'Importando...';
+
+    try {
+      const result = await api('/admin/import', {
+        method: 'POST',
+        body: { user_id: userId, data: importData }
+      });
+      document.getElementById('import-result').innerHTML =
+        `<span style="color:var(--working);font-weight:700">Importación completada:</span> ${result.entries_imported} fichajes, ${result.special_days_imported} días especiales`;
+      btn.textContent = 'Importado ✓';
+    } catch (e) {
+      document.getElementById('import-result').innerHTML =
+        `<span style="color:var(--danger);font-weight:700">Error:</span> ${e.error || 'Error al importar'}`;
+      btn.disabled = false;
+      btn.textContent = 'Importar datos';
+    }
+  };
 }

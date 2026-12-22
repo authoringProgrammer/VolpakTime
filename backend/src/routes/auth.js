@@ -117,12 +117,7 @@ router.post(
     await pool.query(
       `INSERT INTO geo_consent_log (user_id, accepted, ip_address, user_agent)
        VALUES ($1, $2, $3, $4)`,
-      [
-        req.user.id,
-        req.body.accepted,
-        req.ip,
-        req.headers['user-agent'] || '',
-      ]
+      [req.user.id, req.body.accepted, req.ip, req.headers['user-agent'] || '']
     );
     res.json({ ok: true });
   }

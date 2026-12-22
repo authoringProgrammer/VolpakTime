@@ -84,7 +84,9 @@ function renderDetail(date) {
     h += '<div class="log">';
     for (const e of ents) {
       const lTag = (e.work_mode && LUGARES[e.work_mode]) ? `<span class="log-lugar ${LUGARES[e.work_mode].cls}">${LUGARES[e.work_mode].icon} ${LUGARES[e.work_mode].label}</span>` : '';
-      h += `<div class="log-row"><span class="log-dot ${e.type}"></span><span class="log-hora">${e.time.slice(0, 5)}</span><span class="log-tipo"><span>${TIPOS[e.type]}</span>${lTag}</span></div>`;
+      const manTag = e.is_manual ? '<span class="tag-manual">MANUAL</span>' : '';
+      const editTag = (!e.is_manual && e.modified_at) ? '<span class="tag-edited">EDITADO</span>' : '';
+      h += `<div class="log-row"><span class="log-dot ${e.type}"></span><span class="log-hora">${e.time.slice(0, 5)}</span><span class="log-tipo"><span>${TIPOS[e.type]}</span>${lTag}${manTag}${editTag}</span></div>`;
     }
     h += '</div>';
     h += `<div class="day-stats"><div class="st"><div class="sv">${m2sh(st.net)}</div><div class="sl">Neto</div></div><div class="st"><div class="sv">${m2sh(st.brk)}</div><div class="sl">Pausas</div></div>`;

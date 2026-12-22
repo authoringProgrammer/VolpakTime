@@ -59,7 +59,9 @@ export function renderFichar() {
   const logH = ents.length
     ? ents.map(e => {
         const lTag = (e.work_mode && LUGARES[e.work_mode]) ? `<span class="log-lugar ${LUGARES[e.work_mode].cls}">${LUGARES[e.work_mode].icon} ${LUGARES[e.work_mode].label}</span>` : '';
-        return `<div class="log-row"><span class="log-dot ${e.type}"></span><span class="log-hora">${e.time.slice(0, 5)}</span><span class="log-tipo"><span>${TIPOS[e.type]}</span>${lTag}</span><button class="log-del" data-del="${e.id}" aria-label="Eliminar">✕</button></div>`;
+        const manualTag = e.is_manual ? '<span class="tag-manual">MANUAL</span>' : '';
+        const modTag = (!e.is_manual && e.modified_at) ? '<span class="tag-edited">EDITADO</span>' : '';
+        return `<div class="log-row"><span class="log-dot ${e.type}"></span><span class="log-hora">${e.time.slice(0, 5)}</span><span class="log-tipo"><span>${TIPOS[e.type]}</span>${lTag}${manualTag}${modTag}</span><button class="log-del" data-del="${e.id}" aria-label="Eliminar">✕</button></div>`;
       }).join('')
     : '<div class="log-empty">No hay registros hoy</div>';
 
@@ -71,7 +73,30 @@ export function renderFichar() {
     stH += '</div>';
   }
 
-  el.innerHTML = `<div class="status-card ${inf.cls}"><div class="badge"><span class="dot"></span>${inf.label}</div><div class="big-time" id="live-time">${elapsed}</div><div class="sub-time">${inf.sub}</div>${lugarLine}${tgtH}</div><div class="actions">${btns}</div><div class="section-label">Registros de hoy</div><div class="log">${logH}</div>${stH}`;
+  // Manual entry section
+  const manualH = `
+    <div style="margin-top:16px">
+      <div class="section-label">Fichaje manual</div>
+      <div class="add-section">
+        <div class="add-row">
+          <div class="fg"><label>Fecha</label><input type="date" id="manual-date" value="${td}"></div>
+          <div class="fg"><label>Hora</label><input type="time" id="manual-time"></div>
+          <div class="fg"><label>Tipo</label>
+            <select id="manual-type">
+              <option value="entrada">Entrada</option>
+              <option value="pausa">Pausa</option>
+              <option value="vuelta">Vuelta</option>
+              <option value="salida">Salida</option>
+              <option value="trayecto_inicio">Ini. Trayecto</option>
+              <option value="trayecto_fin">Fin Trayecto</option>
+            </select>
+          </div>
+          <button class="btn-add" id="btn-manual">+</button>
+        </div>
+      </div>
+    </div>`;
+
+  el.innerHTML = `<div class="status-card ${inf.cls}"><div class="badge"><span class="dot"></span>${inf.label}</div><div class="big-time" id="live-time">${elapsed}</div><div class="sub-time">${inf.sub}</div>${lugarLine}${tgtH}</div><div class="actions">${btns}</div><div class="section-label">Registros de hoy</div><div class="log">${logH}</div>${stH}${manualH}`;
 
   // Bind events
   const entradaBtn = el.querySelector('#btn-entrada');
@@ -82,10 +107,29 @@ export function renderFichar() {
   });
 
   el.querySelectorAll('[data-del]').forEach(btn => {
-    btn.onclick = () => delEntry(parseInt(btn.dataset.del));
+    btn.onclick = () => delEntry(btn.dataset.del);
   });
 
+  document.getElementById('btn-manual').onclick = manualEntry;
+
   startTimer(status);
+}
+
+async function manualEntry() {
+  const date = document.getElementById('manual-date').value;
+  const time = document.getElementById('manual-time').value;
+  const type = document.getElementById('manual-type').value;
+
+  if (!date || !time || !type) { toast('Rellena fecha, hora y tipo'); return; }
+
+  try {
+    await api('/entries', { method: 'POST', body: {
+      type, entry_date: date, time, is_manual: true
+    }});
+    toast(`${TIPOS[type]} manual añadido (${date} ${time})`);
+    await reloadToday();
+    renderFichar();
+  } catch (e) { toast('Error: ' + (e.error || e)); }
 }
 
 async function ficharEntrada() {
