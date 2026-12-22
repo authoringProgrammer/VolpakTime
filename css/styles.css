@@ -146,8 +146,13 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px c
 .tag-manual{display:inline-block;font-size:9px;font-weight:700;color:#ff3b30;background:rgba(255,59,48,.1);padding:2px 6px;border-radius:4px;margin-left:4px;letter-spacing:.3px;vertical-align:middle}
 .tag-edited{display:inline-block;font-size:9px;font-weight:700;color:#ff9500;background:rgba(255,149,0,.1);padding:2px 6px;border-radius:4px;margin-left:4px;letter-spacing:.3px;vertical-align:middle}
 .log-tag{font-size:9px;color:var(--text-dim);opacity:.5}
-.log-del{width:32px;height:32px;border:none;background:none;color:var(--danger);font-size:16px;cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.4;transition:opacity .15s var(--ease),background .15s var(--ease);flex-shrink:0}
+.log-actions{display:flex;gap:2px;margin-left:auto;flex-shrink:0}
+.log-edit,.log-del{width:30px;height:30px;border:none;background:none;font-size:14px;cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.4;transition:opacity .15s var(--ease),background .15s var(--ease);flex-shrink:0}
+.log-edit{color:var(--accent)}
+.log-del{color:var(--danger)}
+.log-edit:active{opacity:1;background:var(--primary-soft)}
 .log-del:active{opacity:1;background:var(--baja-bg)}
+.cal-add-section,.cal-edit-section{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
 .log-empty{padding:24px;text-align:center;color:var(--text-muted);font-size:14px;font-weight:500}
 
 /* ─── Stats ─── */
