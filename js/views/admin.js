@@ -12,9 +12,25 @@ function loadLeaflet() {
     link.rel = 'stylesheet';
     link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
     document.head.appendChild(link);
+
+    const mcLink = document.createElement('link');
+    mcLink.rel = 'stylesheet';
+    mcLink.href = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css';
+    document.head.appendChild(mcLink);
+
+    const mcDefaultLink = document.createElement('link');
+    mcDefaultLink.rel = 'stylesheet';
+    mcDefaultLink.href = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css';
+    document.head.appendChild(mcDefaultLink);
+
     const script = document.createElement('script');
     script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-    script.onload = () => { leafletLoaded = true; resolve(); };
+    script.onload = () => {
+      const mcScript = document.createElement('script');
+      mcScript.src = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js';
+      mcScript.onload = () => { leafletLoaded = true; resolve(); };
+      document.head.appendChild(mcScript);
+    };
     document.head.appendChild(script);
   });
 }
@@ -324,7 +340,8 @@ async function renderMap() {
         <button class="btn-add" id="map-filter">Filtrar</button>
       </div>
     </div>
-    <div id="map-container" style="height:350px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;background:var(--surface)"></div>
+    <div id="map-container" style="height:400px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;background:var(--surface)"></div>
+    <div id="map-summary" class="admin-card" style="margin-bottom:14px"></div>
     <div id="map-entries" class="admin-card"></div>`;
 
   await loadLeaflet();
@@ -334,7 +351,21 @@ async function renderMap() {
     attribution: '© OpenStreetMap'
   }).addTo(map);
 
-  const markers = L.layerGroup().addTo(map);
+  let clusterGroup = null;
+
+  const colorMap = {
+    entrada: '#16a34a', salida: '#6b7280', pausa: '#d97706',
+    vuelta: '#2563eb', trayecto_inicio: '#0284c7', trayecto_fin: '#0284c7'
+  };
+
+  function makeIcon(color) {
+    return L.divIcon({
+      className: 'geo-marker',
+      html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></div>`,
+      iconSize: [14, 14],
+      iconAnchor: [7, 7]
+    });
+  }
 
   async function loadMapData() {
     const userId = document.getElementById('map-user').value;
@@ -348,17 +379,126 @@ async function renderMap() {
 
     try {
       const entries = await api(url);
-      markers.clearLayers();
+
+      if (clusterGroup) { map.removeLayer(clusterGroup); }
 
       const entriesDiv = document.getElementById('map-entries');
+      const summaryDiv = document.getElementById('map-summary');
+
       if (!entries.length) {
         entriesDiv.innerHTML = '<div class="log-empty">No hay fichajes con geolocalización</div>';
+        summaryDiv.innerHTML = '';
         return;
       }
 
-      const colorMap = { entrada: '#16a34a', salida: '#6b7280', pausa: '#d97706', vuelta: '#2563eb', trayecto_inicio: '#0284c7', trayecto_fin: '#0284c7' };
+      // Create cluster group with custom styling
+      clusterGroup = L.markerClusterGroup({
+        maxClusterRadius: 50,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        zoomToBoundsOnClick: true,
+        iconCreateFunction: function(cluster) {
+          const count = cluster.getChildCount();
+          const children = cluster.getAllChildMarkers();
+
+          // Count entry types in cluster
+          const types = {};
+          children.forEach(m => {
+            const t = m.options.entryType || 'entrada';
+            types[t] = (types[t] || 0) + 1;
+          });
+
+          // Dominant color based on most common type
+          let dominant = 'entrada';
+          let maxCount = 0;
+          for (const [t, c] of Object.entries(types)) {
+            if (c > maxCount) { maxCount = c; dominant = t; }
+          }
+          const bg = colorMap[dominant] || '#999';
+
+          let size, fontSize;
+          if (count < 10) { size = 36; fontSize = 13; }
+          else if (count < 50) { size = 42; fontSize = 14; }
+          else { size = 50; fontSize = 15; }
+
+          return L.divIcon({
+            html: `<div style="
+              width:${size}px;height:${size}px;border-radius:50%;
+              background:${bg};color:#fff;
+              display:flex;align-items:center;justify-content:center;
+              font-weight:700;font-size:${fontSize}px;
+              border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);
+              font-family:system-ui,-apple-system,sans-serif;
+            ">${count}</div>`,
+            className: 'geo-cluster',
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2]
+          });
+        }
+      });
+
       const bounds = [];
 
+      // Group by location (rounded to ~100m grid) for summary
+      const locationGroups = {};
+
+      for (const e of entries) {
+        if (!e.latitude || !e.longitude) continue;
+
+        // Add marker to cluster
+        const color = colorMap[e.type] || '#999';
+        const marker = L.marker([e.latitude, e.longitude], {
+          icon: makeIcon(color),
+          entryType: e.type
+        });
+        const isManual = e.is_manual ? ' <span style="color:#ff3b30;font-weight:700">[MANUAL]</span>' : '';
+        const modified = e.modified_at ? `<br><small>Editado: ${new Date(e.modified_at).toLocaleString('es-ES')}</small>` : '';
+        marker.bindPopup(`
+          <div style="font-size:13px;line-height:1.5">
+            <strong>${e.user_name}</strong><br>
+            ${fmtDD(e.entry_date.slice(0, 10))} ${e.time.slice(0, 5)}<br>
+            ${TIPOS[e.type] || e.type}${isManual}${modified}<br>
+            <small style="color:#8e8e93">Precisión: ${Math.round(e.accuracy || 0)}m</small>
+          </div>
+        `);
+        clusterGroup.addLayer(marker);
+        bounds.push([e.latitude, e.longitude]);
+
+        // Group by ~100m grid for location summary
+        const gridKey = (Math.round(e.latitude * 1000) / 1000) + ',' + (Math.round(e.longitude * 1000) / 1000);
+        if (!locationGroups[gridKey]) {
+          locationGroups[gridKey] = { lat: e.latitude, lng: e.longitude, entries: [], users: new Set(), dates: new Set() };
+        }
+        locationGroups[gridKey].entries.push(e);
+        locationGroups[gridKey].users.add(e.user_name);
+        locationGroups[gridKey].dates.add(e.entry_date.slice(0, 10));
+      }
+
+      map.addLayer(clusterGroup);
+      if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+
+      // Location summary cards
+      const sortedLocations = Object.values(locationGroups).sort((a, b) => b.entries.length - a.entries.length);
+      let sumH = `<h3 style="font-size:14px;margin-bottom:10px">Zonas de fichaje (${sortedLocations.length})</h3>`;
+      for (const loc of sortedLocations) {
+        const typeCounts = {};
+        loc.entries.forEach(e => { typeCounts[e.type] = (typeCounts[e.type] || 0) + 1; });
+        const typeTags = Object.entries(typeCounts).map(([t, c]) =>
+          `<span style="display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;background:${colorMap[t]}22;color:${colorMap[t]};margin-right:4px">${TIPOS[t] || t}: ${c}</span>`
+        ).join('');
+        const userList = [...loc.users].join(', ');
+        sumH += `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="font-weight:700;font-size:13px">${loc.entries.length} fichajes</span>
+            <span style="font-size:11px;color:var(--text-dim)">${loc.dates.size} días · ${loc.users.size} usuario${loc.users.size > 1 ? 's' : ''}</span>
+          </div>
+          <div style="margin-top:4px">${typeTags}</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:3px">👤 ${userList}</div>
+        </div>`;
+      }
+      summaryDiv.innerHTML = sumH;
+
+      // Detailed list grouped by date
       const grouped = {};
       for (const e of entries) {
         const key = e.entry_date.slice(0, 10);
@@ -366,41 +506,27 @@ async function renderMap() {
         grouped[key].push(e);
       }
 
-      for (const e of entries) {
-        if (!e.latitude || !e.longitude) continue;
-        const color = colorMap[e.type] || '#999';
-        const marker = L.circleMarker([e.latitude, e.longitude], {
-          radius: 7, fillColor: color, color: '#fff', weight: 2, fillOpacity: 0.9
-        });
-        const isManual = e.is_manual ? ' <span style="color:var(--danger);font-weight:700">[MANUAL]</span>' : '';
-        const modified = e.modified_at ? `<br>Modificado: ${new Date(e.modified_at).toLocaleString('es-ES')}` : '';
-        marker.bindPopup(`
-          <strong>${e.user_name}</strong><br>
-          ${fmtDD(e.entry_date.slice(0, 10))} ${e.time.slice(0, 5)}<br>
-          ${TIPOS[e.type] || e.type}${isManual}${modified}<br>
-          <small>Precisión: ${Math.round(e.accuracy || 0)}m</small>
-        `);
-        markers.addLayer(marker);
-        bounds.push([e.latitude, e.longitude]);
-      }
-
-      if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
-
-      let listH = '<h3 style="font-size:14px;margin-bottom:10px">Fichajes con ubicación</h3>';
-      for (const [date, dayEntries] of Object.entries(grouped)) {
-        listH += `<div style="font-size:12px;font-weight:700;color:var(--text-dim);margin-top:10px;margin-bottom:4px">${fmtDD(date)}</div>`;
+      let listH = `<h3 style="font-size:14px;margin-bottom:10px">Detalle por fecha (${entries.length} fichajes)</h3>`;
+      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      for (const date of sortedDates) {
+        const dayEntries = grouped[date];
+        listH += `<div style="font-size:12px;font-weight:700;color:var(--text-dim);margin-top:10px;margin-bottom:4px">${fmtDD(date)} — ${dayEntries.length} fichaje${dayEntries.length > 1 ? 's' : ''}</div>`;
         for (const e of dayEntries) {
           const isManual = e.is_manual ? ' <span style="color:var(--danger);font-size:10px;font-weight:700">[MANUAL]</span>' : '';
-          const modified = e.modified_at ? ` <span style="color:var(--text-dim);font-size:10px">· editado ${new Date(e.modified_at).toLocaleString('es-ES')}</span>` : '';
-          listH += `<div style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)">
-            <span style="font-family:var(--mono);font-weight:600">${e.time.slice(0, 5)}</span>
-            ${TIPOS[e.type] || e.type} — ${e.user_name}${isManual}${modified}
+          const modified = e.modified_at ? ` <span style="color:var(--text-dim);font-size:10px">· editado</span>` : '';
+          const color = colorMap[e.type] || '#999';
+          listH += `<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px">
+            <span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></span>
+            <span style="font-family:var(--mono);font-weight:600;min-width:40px">${e.time.slice(0, 5)}</span>
+            <span>${TIPOS[e.type] || e.type}</span>
+            <span style="color:var(--text-dim);font-size:11px;margin-left:auto">${e.user_name}${isManual}${modified}</span>
           </div>`;
         }
       }
       entriesDiv.innerHTML = listH;
     } catch (e) {
       document.getElementById('map-entries').innerHTML = '<div class="log-empty">Error al cargar datos</div>';
+      document.getElementById('map-summary').innerHTML = '';
     }
   }
 
