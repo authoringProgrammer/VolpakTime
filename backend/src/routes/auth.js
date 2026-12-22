@@ -97,45 +97,6 @@ router.post('/logout', authenticate, async (req, res) => {
   res.json({ ok: true });
 });
 
-// Windows Authentication (SSO) - IIS passes the authenticated user via header
-router.get('/windows', async (req, res) => {
-  // IIS sets X-Remote-User when Windows Authentication succeeds
-  // Format can be: DOMAIN\username or username@domain.com
-  const remoteUser = req.headers['x-remote-user'] || req.headers['x-iis-windowsauthtoken'];
-  if (!remoteUser) {
-    return res.status(401).json({ error: 'No Windows credentials received', available: false });
-  }
-
-  // Extract email: handle DOMAIN\user and user@domain formats
-  let email;
-  if (remoteUser.includes('@')) {
-    email = remoteUser.toLowerCase();
-  } else if (remoteUser.includes('\\')) {
-    const username = remoteUser.split('\\')[1];
-    email = (username + '@volpak.com').toLowerCase();
-  } else {
-    email = (remoteUser + '@volpak.com').toLowerCase();
-  }
-
-  const { rows } = await pool.query('SELECT * FROM users WHERE LOWER(email) = $1', [email]);
-  if (!rows.length) {
-    return res.status(404).json({ error: 'Usuario Windows no registrado en VolpakTime', email, available: true });
-  }
-
-  const user = rows[0];
-  if (!user.active) return res.status(403).json({ error: 'Cuenta desactivada' });
-
-  const access = accessToken(user);
-  const refresh = await createRefreshToken(user.id);
-
-  res.json({
-    access_token: access,
-    refresh_token: refresh,
-    user: { id: user.id, email: user.email, name: user.name, role: user.role },
-    sso: true
-  });
-});
-
 router.get('/me', authenticate, async (req, res) => {
   const { rows } = await pool.query(
     'SELECT id, email, name, role FROM users WHERE id = $1',

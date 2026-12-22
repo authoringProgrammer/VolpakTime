@@ -77,10 +77,3 @@ export async function apiLogout() {
   clearTokens();
 }
 
-export async function tryWindowsAuth() {
-  const res = await fetch(API + '/auth/windows', { credentials: 'include' });
-  const data = await res.json();
-  if (!res.ok) throw data;
-  saveTokens({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
-  return data.user;
-}
