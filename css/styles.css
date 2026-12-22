@@ -233,7 +233,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px c
 #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
 /* ─── Dialogs ─── */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fadeIn .15s var(--ease)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fadeIn .15s var(--ease)}
+#map-container{position:relative;z-index:0}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .dialog{background:var(--surface);border-radius:20px;padding:28px;max-width:340px;width:100%;text-align:center;box-shadow:var(--shadow-lg);animation:slideUp .2s var(--ease)}
 @keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
