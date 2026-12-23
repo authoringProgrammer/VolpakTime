@@ -1,5 +1,8 @@
 import { api } from './api.js';
-import { getToday, parseD, t2m, nowHM } from './helpers.js';
+import { getToday, parseD, t2m, nowHM, pad } from './helpers.js';
+
+function nowSec() { const n = new Date(); return n.getHours() * 3600 + n.getMinutes() * 60 + n.getSeconds(); }
+function t2sec(s) { if (!s) return 0; const p = s.split(':'); return (+p[0]) * 3600 + (+p[1]) * 60 + (p[2] ? +p[2] : 0); }
 
 export const state = {
   user: null,
@@ -84,11 +87,11 @@ export function calcDay(date, live) {
   }
 
   if (wk && live) {
-    const now = t2m(nowHM());
+    const now = nowSec() / 60;
     if (ob) brk += Math.max(0, now - bS);
     gross += Math.max(0, now - sS);
   }
-  if (onTray && live) tray += Math.max(0, t2m(nowHM()) - tS);
+  if (onTray && live) tray += Math.max(0, nowSec() / 60 - tS);
 
   return { gross, brk, net: Math.max(0, gross - brk), trayecto: tray, working: wk, onBreak: ob, onTrayecto: onTray, entries: ents };
 }

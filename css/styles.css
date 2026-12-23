@@ -106,8 +106,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px c
 .st-break .status-card::before{background:var(--on-break)}
 .st-trayecto .status-card::before{background:var(--lugar-viaje)}
 .st-done .status-card::before{background:var(--done)}
-.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 16px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
-.badge .dot{width:8px;height:8px;border-radius:50%}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:24px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.badge .dot{width:12px;height:12px;border-radius:50%}
 .st-idle .badge{background:var(--idle-bg);color:var(--idle)}.st-idle .dot{background:var(--idle)}
 .st-working .badge{background:var(--working-bg);color:var(--working)}.st-working .dot{background:var(--working);animation:pulse 2s infinite}
 .st-break .badge{background:var(--on-break-bg);color:var(--on-break)}.st-break .dot{background:var(--on-break);animation:pulse 2s infinite}
@@ -115,7 +115,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px c
 .st-off .badge{background:var(--idle-bg);color:var(--idle)}.st-off .dot{background:var(--idle)}
 .st-trayecto .badge{background:var(--on-break-bg);color:var(--lugar-viaje)}.st-trayecto .dot{background:var(--lugar-viaje);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.big-time{font-size:48px;font-weight:700;line-height:1.05;margin:14px 0 6px;font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.big-time{font-size:38px;font-weight:700;line-height:1.05;margin:14px 0 6px;font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .sub-time{font-size:14px;color:var(--text-dim);font-weight:500}
 .target-line{font-size:12px;margin-top:10px;color:var(--text-dim);font-weight:600}
 .tl-pos{color:var(--working);font-weight:700}.tl-neg{color:var(--text-dim);font-weight:700}

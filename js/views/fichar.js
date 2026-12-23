@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { state, getEntries, calcDay, getStatus, expMins, getDayLugar, nextTypes, reloadToday } from '../state.js';
-import { TIPOS, LUGARES, getToday, nowHM, m2s, m2sh, fmtBal, balC, parseD, getLocation, haversine } from '../helpers.js';
+import { TIPOS, LUGARES, getToday, nowHM, m2s, m2sh, fmtBal, balC, parseD, getLocation, haversine, pad } from '../helpers.js';
 import { toast, confirmDlg, showLugarDialog } from '../components/dialogs.js';
 
 export function renderFichar() {
@@ -25,7 +25,7 @@ export function renderFichar() {
     trayecto: { cls: 'st-trayecto', label: 'En trayecto', sub: m2s(stats.trayecto) + ' de viaje' }
   };
   const inf = sMap[status];
-  const elapsed = (status === 'idle') ? '--:--' : m2s(stats.net);
+  const elapsed = (status === 'idle') ? '--:--:--' : fmtElapsed(stats.net);
 
   let lugarLine = '';
   if (todayLugar && LUGARES[todayLugar]) {
@@ -73,7 +73,14 @@ export function renderFichar() {
     stH += '</div>';
   }
 
-  // Manual entry section
+  // Manual entry section with smart defaults
+  const smartType = getSmartType(td);
+  const allTypes = [
+    ['entrada', 'Entrada'], ['pausa', 'Pausa'], ['vuelta', 'Vuelta'], ['salida', 'Salida'],
+    ['trayecto_inicio', 'Ini. Trayecto'], ['trayecto_fin', 'Fin Trayecto']
+  ];
+  const typeOpts = allTypes.map(([v, l]) => `<option value="${v}"${v === smartType ? ' selected' : ''}>${l}</option>`).join('');
+
   const manualH = `
     <div style="margin-top:16px">
       <div class="section-label">Fichaje manual</div>
@@ -82,14 +89,7 @@ export function renderFichar() {
           <div class="fg"><label>Fecha</label><input type="date" id="manual-date" value="${td}"></div>
           <div class="fg"><label>Hora</label><input type="time" id="manual-time"></div>
           <div class="fg"><label>Tipo</label>
-            <select id="manual-type">
-              <option value="entrada">Entrada</option>
-              <option value="pausa">Pausa</option>
-              <option value="vuelta">Vuelta</option>
-              <option value="salida">Salida</option>
-              <option value="trayecto_inicio">Ini. Trayecto</option>
-              <option value="trayecto_fin">Fin Trayecto</option>
-            </select>
+            <select id="manual-type">${typeOpts}</select>
           </div>
           <button class="btn-add" id="btn-manual">+</button>
         </div>
@@ -111,6 +111,7 @@ export function renderFichar() {
   });
 
   document.getElementById('btn-manual').onclick = manualEntry;
+  document.getElementById('manual-date').onchange = updateManualType;
 
   startTimer(status);
 }
@@ -196,6 +197,41 @@ async function delEntry(id) {
   } catch (e) { toast('Error al eliminar'); }
 }
 
+function fmtElapsed(mins) {
+  const totalSec = Math.max(0, Math.round(mins * 60));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return h + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+}
+
+function getSmartType(date) {
+  const ents = getEntries(date);
+  const sp = state.specialDays[date];
+  const isTravel = sp === 'viaje';
+
+  if (!ents.length) return isTravel ? 'entrada' : 'entrada';
+
+  const last = ents[ents.length - 1];
+
+  if (last.type === 'trayecto_inicio') return 'trayecto_fin';
+  if (last.type === 'entrada' || last.type === 'vuelta' || last.type === 'trayecto_fin') {
+    if (isTravel) return 'trayecto_inicio';
+    return 'pausa';
+  }
+  if (last.type === 'pausa') return 'vuelta';
+  if (last.type === 'salida') return 'entrada';
+
+  return 'entrada';
+}
+
+function updateManualType() {
+  const date = document.getElementById('manual-date').value;
+  if (!date) return;
+  const sel = document.getElementById('manual-type');
+  sel.value = getSmartType(date);
+}
+
 function startTimer(st) {
   clearInterval(state.timer);
   state.timer = null;
@@ -203,7 +239,7 @@ function startTimer(st) {
     state.timer = setInterval(() => {
       const el = document.getElementById('live-time');
       if (!el) return;
-      el.textContent = m2s(calcDay(getToday(), true).net);
+      el.textContent = fmtElapsed(calcDay(getToday(), true).net);
     }, 1000);
   }
 }
