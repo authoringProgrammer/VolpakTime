@@ -169,9 +169,17 @@ async function fichar(tipo) {
     let pos = null;
     try { pos = await getLocation(); } catch (e) { /* no-op */ }
     const body = { type: tipo, entry_date: getToday(), time: nowHM() };
-    if (pos) { body.latitude = pos.lat; body.longitude = pos.lng; body.accuracy = pos.acc; }
+    if (pos) {
+      body.latitude = pos.lat;
+      body.longitude = pos.lng;
+      body.accuracy = pos.acc;
+      const dist = Math.round(haversine(pos.lat, pos.lng, state.geoConfig.lat, state.geoConfig.lng));
+      const near = dist <= state.geoConfig.radius;
+      body.work_mode = near ? 'oficina' : (getDayLugar(getToday()) || 'teletrabajo');
+    }
     await api('/entries', { method: 'POST', body });
-    toast(`${TIPOS[tipo]} a las ${nowHM()}`);
+    const lugar = body.work_mode ? (body.work_mode === 'oficina' ? 'Volpak' : LUGARES[body.work_mode]?.label || '') : '';
+    toast(`${TIPOS[tipo]}${lugar ? ' · ' + lugar : ''} a las ${nowHM()}`);
     await reloadToday();
     renderFichar();
   } catch (e) { toast('Error: ' + (e.error || e)); }

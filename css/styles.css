@@ -47,7 +47,8 @@ html,body{height:100%;height:100dvh}
 body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',system-ui,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 
 /* ─── Layout ─── */
-#app{display:flex;flex-direction:column;height:100%;max-width:500px;margin:0 auto}
+#app{display:flex;flex-direction:column;height:100%;max-width:600px;margin:0 auto}
+@media(min-width:768px){#app{max-width:700px}}
 
 header{
   flex-shrink:0;height:56px;display:flex;align-items:center;justify-content:center;position:relative;
@@ -63,7 +64,8 @@ header{
 
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 20px)}
 
-.tabs{position:fixed;bottom:0;left:0;right:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--border);display:flex;max-width:500px;margin:0 auto;z-index:100;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.tabs{position:fixed;bottom:0;left:0;right:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--border);display:flex;max-width:600px;margin:0 auto;z-index:100;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+@media(min-width:768px){.tabs{max-width:700px}}
 @supports(backdrop-filter:blur(20px)){.tabs{background:color-mix(in srgb,var(--surface) 85%,transparent)}}
 .tabs button{flex:1;height:var(--tab-h);border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-muted);font-size:10px;font-weight:600;cursor:pointer;transition:color .2s var(--ease);letter-spacing:.2px}
 .tabs button.active{color:var(--primary)}
