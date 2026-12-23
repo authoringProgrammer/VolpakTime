@@ -110,7 +110,7 @@ router.get(
       sql += ` AND entry_date <= $${params.length}`;
     }
 
-    sql += ' ORDER BY entry_date, time';
+    sql += ' ORDER BY entry_date, time, created_at';
     const { rows } = await pool.query(sql, params);
     res.json(rows);
   }
@@ -174,6 +174,35 @@ router.get(
     sql += ' ORDER BY te.entry_date DESC, te.time DESC';
     const { rows } = await pool.query(sql, params);
     res.json(rows);
+  }
+);
+
+// --- View any user's special days ---
+
+router.get(
+  '/users/:id/special-days',
+  param('id').isUUID(),
+  query('from').optional().isDate(),
+  query('to').optional().isDate(),
+  async (req, res) => {
+    let sql = 'SELECT * FROM special_days WHERE user_id = $1';
+    const params = [req.params.id];
+    if (req.query.from) { params.push(req.query.from); sql += ` AND day_date >= $${params.length}`; }
+    if (req.query.to) { params.push(req.query.to); sql += ` AND day_date <= $${params.length}`; }
+    sql += ' ORDER BY day_date';
+    const { rows } = await pool.query(sql, params);
+    res.json(rows);
+  }
+);
+
+// --- View any user's schedule ---
+
+router.get(
+  '/users/:id/schedule',
+  param('id').isUUID(),
+  async (req, res) => {
+    const { rows } = await pool.query('SELECT * FROM schedules WHERE user_id = $1', [req.params.id]);
+    res.json(rows[0] || { mon_thu_minutes: 510, fri_minutes: 360 });
   }
 );
 

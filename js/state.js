@@ -65,7 +65,7 @@ export async function loadEntriesRange(from, to) {
 
 export function getEntries(date) {
   const src = date === getToday() ? state.todayEntries : (state.cachedEntries[date] || []);
-  return src.slice().sort((a, b) => a.time.localeCompare(b.time));
+  return src.slice().sort((a, b) => a.time.localeCompare(b.time) || (a.created_at || '').localeCompare(b.created_at || ''));
 }
 
 export function calcDay(date, live) {

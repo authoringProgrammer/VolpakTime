@@ -1,6 +1,6 @@
 import { api } from '../api.js';
-import { state } from '../state.js';
-import { fmtDS, fmtDD, parseD, rangeDates, TIPOS } from '../helpers.js';
+import { state, getEntries, calcDay, expMins, loadEntriesRange } from '../state.js';
+import { fmtDS, fmtDD, parseD, rangeDates, TIPOS, LUGARES, monthInfo, m2sh, fmtBal, balC, getToday, pad } from '../helpers.js';
 import { toast, confirmDlg } from '../components/dialogs.js';
 
 let leafletLoaded = false;
@@ -35,6 +35,10 @@ function loadLeaflet() {
   });
 }
 
+// Admin state
+let viewingUser = null;
+let viewMonthOff = 0;
+
 export async function renderAdmin() {
   const el = document.getElementById('v-admin');
   if (!el) return;
@@ -44,6 +48,7 @@ export async function renderAdmin() {
     <div class="period-tabs" style="margin-bottom:16px">
       <button ${at === 'dashboard' ? 'class="active"' : ''} data-at="dashboard">Panel</button>
       <button ${at === 'users' ? 'class="active"' : ''} data-at="users">Usuarios</button>
+      <button ${at === 'calendar' ? 'class="active"' : ''} data-at="calendar">Gestión</button>
       <button ${at === 'trips' ? 'class="active"' : ''} data-at="trips">Viajes</button>
       <button ${at === 'map' ? 'class="active"' : ''} data-at="map">Mapa</button>
       <button ${at === 'import' ? 'class="active"' : ''} data-at="import">Importar</button>
@@ -56,6 +61,7 @@ export async function renderAdmin() {
 
   if (at === 'dashboard') await renderDashboard();
   else if (at === 'users') await renderUsers();
+  else if (at === 'calendar') await renderCalendarMgmt();
   else if (at === 'trips') await renderTrips();
   else if (at === 'map') await renderMap();
   else if (at === 'import') await renderImport();
@@ -78,13 +84,20 @@ async function renderDashboard() {
         else if (last.type === 'trayecto_inicio') { statusTxt = 'En trayecto'; dotColor = 'var(--lugar-viaje)'; }
         else if (last.type === 'salida') { statusTxt = 'Finalizado'; dotColor = 'var(--done)'; }
       }
-      h += `<div class="user-row">
+      h += `<div class="user-row" data-view-user="${u.id}" style="cursor:pointer">
         <div class="user-avatar">${u.name.charAt(0).toUpperCase()}</div>
         <div class="user-info"><div class="user-name">${u.name}</div><div class="user-email">${u.email}</div></div>
         <div class="dash-status"><span class="user-status-dot" style="background:${dotColor};display:inline-block;vertical-align:middle;margin-right:4px"></span>${statusTxt}</div>
       </div>`;
     }
     cont.innerHTML = h + '</div>';
+
+    cont.querySelectorAll('[data-view-user]').forEach(el => {
+      el.onclick = () => {
+        const u = data.find(x => x.id === el.dataset.viewUser);
+        if (u) { viewingUser = { id: u.id, name: u.name, email: u.email }; viewMonthOff = 0; state.adminTab = 'calendar'; renderAdmin(); }
+      };
+    });
   } catch (e) { cont.innerHTML = '<div class="log-empty">Error al cargar</div>'; }
 }
 
@@ -115,6 +128,7 @@ async function renderUsers() {
         <div class="user-info"><div class="user-name">${u.name}</div><div class="user-email">${u.email}</div></div>
         <span class="user-role ${roleCls}">${u.role}</span>
         <button class="log-del" data-toggle="${u.id}" data-active="${u.active}" title="${u.active ? 'Desactivar' : 'Activar'}" style="color:${toggleColor};opacity:.7">${toggleIcon}</button>
+        <button class="log-del" data-view-cal="${u.id}" data-name="${u.name}" data-email="${u.email}" title="Ver fichajes" style="color:var(--primary);opacity:.7;font-size:16px">📋</button>
       </div>`;
     }
 
@@ -153,7 +167,250 @@ async function renderUsers() {
         } catch (e) { toast('Error'); }
       };
     });
+
+    cont.querySelectorAll('[data-view-cal]').forEach(btn => {
+      btn.onclick = () => {
+        viewingUser = { id: btn.dataset.viewCal, name: btn.dataset.name, email: btn.dataset.email };
+        viewMonthOff = 0;
+        state.adminTab = 'calendar';
+        renderAdmin();
+      };
+    });
   } catch (e) { cont.innerHTML = '<div class="log-empty">Error al cargar usuarios</div>'; }
+}
+
+// ─── Calendar Management (view user + special days) ───
+
+async function renderCalendarMgmt() {
+  const cont = document.getElementById('admin-content');
+
+  if (!state.adminUsers.length) {
+    try { state.adminUsers = await api('/admin/users'); } catch(e) {}
+  }
+
+  const userOpts = state.adminUsers.filter(u => u.active).map(u =>
+    `<option value="${u.id}" ${viewingUser && viewingUser.id === u.id ? 'selected' : ''}>${u.name} (${u.email})</option>`
+  ).join('');
+
+  let bannerH = '';
+  if (viewingUser) {
+    bannerH = `<div class="admin-banner">
+      <span>👁 Viendo datos de <strong>${viewingUser.name}</strong> (${viewingUser.email})</span>
+      <button id="clear-view-user" style="background:none;border:none;color:var(--primary);font-weight:700;cursor:pointer;font-size:13px">✕ Cerrar</button>
+    </div>`;
+  }
+
+  cont.innerHTML = `
+    ${bannerH}
+    <div class="form-card" style="margin-bottom:14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div class="fg" style="flex:1;min-width:200px">
+          <label>Seleccionar usuario</label>
+          <select id="cal-user-select" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--surface-alt);color:var(--text)">${userOpts}</select>
+        </div>
+        <button class="btn-add" id="cal-load-user" style="padding:10px 16px">Ver</button>
+      </div>
+    </div>
+    <div id="cal-mgmt-content"></div>`;
+
+  document.getElementById('cal-load-user').onclick = () => {
+    const sel = document.getElementById('cal-user-select');
+    const u = state.adminUsers.find(x => x.id === sel.value);
+    if (u) { viewingUser = { id: u.id, name: u.name, email: u.email }; viewMonthOff = 0; renderCalendarMgmt(); }
+  };
+
+  if (bannerH) {
+    document.getElementById('clear-view-user').onclick = () => { viewingUser = null; renderCalendarMgmt(); };
+  }
+
+  if (viewingUser) {
+    await renderUserCalendar();
+  } else {
+    document.getElementById('cal-mgmt-content').innerHTML = '<div class="log-empty">Selecciona un usuario para ver y gestionar sus datos</div>';
+  }
+}
+
+async function renderUserCalendar() {
+  const cont = document.getElementById('cal-mgmt-content');
+  if (!viewingUser) return;
+
+  const mi = monthInfo(viewMonthOff);
+  const from = mi.dates[0];
+  const to = mi.dates[mi.dates.length - 1];
+
+  let entries, specialDays, schedule;
+  try {
+    [entries, specialDays, schedule] = await Promise.all([
+      api(`/admin/users/${viewingUser.id}/entries?from=${from}&to=${to}`),
+      api(`/admin/users/${viewingUser.id}/special-days?from=${from}&to=${to}`),
+      api(`/admin/users/${viewingUser.id}/schedule`)
+    ]);
+  } catch (e) { cont.innerHTML = '<div class="log-empty">Error al cargar datos</div>'; return; }
+
+  const spMap = {};
+  specialDays.forEach(s => { spMap[s.day_date.slice(0, 10)] = s; });
+
+  const entMap = {};
+  entries.forEach(e => {
+    const d = e.entry_date.slice(0, 10);
+    if (!entMap[d]) entMap[d] = [];
+    entMap[d].push(e);
+  });
+
+  // Calendar grid
+  const td = getToday();
+  const firstDow = parseD(mi.dates[0]).getDay();
+  const startPad = firstDow === 0 ? 6 : firstDow - 1;
+
+  let calH = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <button class="cal-nav" id="cal-prev">‹</button>
+      <span style="font-weight:700;font-size:15px">${mi.label}</span>
+      <button class="cal-nav" id="cal-next">›</button>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-head">Lu</div><div class="cal-head">Ma</div><div class="cal-head">Mi</div>
+      <div class="cal-head">Ju</div><div class="cal-head">Vi</div><div class="cal-head">Sa</div><div class="cal-head">Do</div>`;
+
+  for (let i = 0; i < startPad; i++) calH += '<div class="cal-cell empty"></div>';
+
+  for (const date of mi.dates) {
+    const d = parseD(date);
+    const dow = d.getDay();
+    const isToday = date === td;
+    const sp = spMap[date];
+    const dayEnts = entMap[date] || [];
+    const isWE = dow === 0 || dow === 6;
+
+    let cls = 'cal-cell';
+    if (isToday) cls += ' today';
+    if (sp) {
+      if (sp.type === 'vacaciones') cls += ' sp-vac';
+      else if (sp.type === 'festivo') cls += ' sp-fest';
+      else if (sp.type === 'viaje') cls += ' sp-viaje';
+      else if (sp.type === 'baja') cls += ' sp-baja';
+    }
+    if (isWE && !sp) cls += ' weekend';
+
+    const dotH = dayEnts.length ? '<span class="cal-dot"></span>' : '';
+    calH += `<div class="${cls}" data-cal-date="${date}">${d.getDate()}${dotH}</div>`;
+  }
+
+  calH += '</div>';
+
+  // Special days management
+  calH += `
+    <div class="form-card" style="margin-top:14px">
+      <h3 style="font-size:14px;margin-bottom:10px">Marcar días especiales</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div class="fg"><label>Desde</label><input type="date" id="sp-from"></div>
+        <div class="fg"><label>Hasta</label><input type="date" id="sp-to"></div>
+        <div class="fg"><label>Tipo</label>
+          <select id="sp-type" style="padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--surface-alt);color:var(--text)">
+            <option value="vacaciones">🏖 Vacaciones</option>
+            <option value="festivo">🎉 Festivo</option>
+            <option value="viaje">✈️ Viaje</option>
+            <option value="baja">🏥 Baja</option>
+          </select>
+        </div>
+        <button class="btn-add" id="sp-apply" style="padding:10px 16px">Aplicar</button>
+      </div>
+      <div style="margin-top:8px">
+        <button class="btn-add" id="sp-remove" style="padding:8px 14px;font-size:12px;background:var(--danger);color:#fff">Eliminar días especiales del rango</button>
+      </div>
+    </div>`;
+
+  // Day detail panel
+  calH += '<div id="admin-day-detail"></div>';
+
+  cont.innerHTML = calH;
+
+  // Bind calendar nav
+  document.getElementById('cal-prev').onclick = () => { viewMonthOff--; renderUserCalendar(); };
+  document.getElementById('cal-next').onclick = () => { viewMonthOff++; renderUserCalendar(); };
+
+  // Bind calendar cells
+  cont.querySelectorAll('[data-cal-date]').forEach(cell => {
+    cell.onclick = () => renderDayDetail(cell.dataset.calDate, entMap, spMap);
+  });
+
+  // Bind special days actions
+  document.getElementById('sp-apply').onclick = async () => {
+    const from = document.getElementById('sp-from').value;
+    const to = document.getElementById('sp-to').value;
+    const type = document.getElementById('sp-type').value;
+    if (!from || !to) { toast('Selecciona fechas'); return; }
+    const dates = rangeDates(from, to);
+    const weekdayDates = dates.filter(d => { const dow = parseD(d).getDay(); return dow !== 0 && dow !== 6; });
+    if (!weekdayDates.length) { toast('No hay días laborables en el rango'); return; }
+    try {
+      await api('/special-days/bulk', { method: 'POST', body: { user_ids: [viewingUser.id], dates: weekdayDates, type } });
+      toast(`${weekdayDates.length} días marcados como ${type}`);
+      renderUserCalendar();
+    } catch (e) { toast('Error: ' + (e.error || e)); }
+  };
+
+  document.getElementById('sp-remove').onclick = async () => {
+    const from = document.getElementById('sp-from').value;
+    const to = document.getElementById('sp-to').value;
+    if (!from || !to) { toast('Selecciona fechas'); return; }
+    const ok = await confirmDlg(`¿Eliminar todos los días especiales de ${viewingUser.name} entre ${from} y ${to}?`);
+    if (!ok) return;
+    const dates = rangeDates(from, to);
+    let deleted = 0;
+    for (const d of dates) {
+      const sp = spMap[d];
+      if (sp) {
+        try { await api('/special-days/' + sp.id, { method: 'DELETE' }); deleted++; } catch(e) {}
+      }
+    }
+    toast(`${deleted} días especiales eliminados`);
+    renderUserCalendar();
+  };
+}
+
+function renderDayDetail(date, entMap, spMap) {
+  const detailDiv = document.getElementById('admin-day-detail');
+  const dayEnts = (entMap[date] || []).sort((a, b) => a.time.localeCompare(b.time) || (a.created_at || '').localeCompare(b.created_at || ''));
+  const sp = spMap[date];
+
+  let h = `<div class="form-card" style="margin-top:14px">
+    <h3 style="font-size:14px;margin-bottom:8px">${fmtDD(date)}${sp ? ` — <span class="sp-tag-${sp.type}">${sp.type}</span>` : ''}</h3>`;
+
+  if (!dayEnts.length) {
+    h += '<div class="log-empty" style="padding:8px 0">Sin fichajes este día</div>';
+  } else {
+    const colorMap = { entrada: '#16a34a', salida: '#6b7280', pausa: '#d97706', vuelta: '#2563eb', trayecto_inicio: '#0284c7', trayecto_fin: '#0284c7' };
+    for (const e of dayEnts) {
+      const color = colorMap[e.type] || '#999';
+      const lugarTag = (e.work_mode && LUGARES[e.work_mode]) ? `<span style="font-size:11px;color:var(--text-dim)"> · ${LUGARES[e.work_mode].icon} ${LUGARES[e.work_mode].label}</span>` : '';
+      const manualTag = e.is_manual ? ' <span style="color:var(--danger);font-size:10px;font-weight:700">MANUAL</span>' : '';
+      const modTag = e.modified_at ? ` <span style="color:var(--text-dim);font-size:10px">· editado ${new Date(e.modified_at).toLocaleString('es-ES')}</span>` : '';
+      const geoTag = (e.latitude && e.longitude) ? `<span style="font-size:10px;color:var(--text-dim)"> · 📍 ${e.latitude.toFixed(4)}, ${e.longitude.toFixed(4)}</span>` : '';
+      h += `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+        <span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></span>
+        <span style="font-family:var(--mono);font-weight:600;min-width:40px">${e.time.slice(0, 5)}</span>
+        <span style="flex:1">${TIPOS[e.type] || e.type}${lugarTag}${manualTag}${modTag}${geoTag}</span>
+      </div>`;
+    }
+
+    // Simple stats
+    let net = 0, brk = 0, sS = null, bS = null, wk = false, ob = false;
+    for (const e of dayEnts) {
+      const m = parseInt(e.time.split(':')[0]) * 60 + parseInt(e.time.split(':')[1]);
+      if (e.type === 'entrada') { sS = m; wk = true; ob = false; }
+      else if (e.type === 'pausa' && wk) { bS = m; ob = true; }
+      else if (e.type === 'vuelta' && ob) { brk += m - bS; ob = false; }
+      else if (e.type === 'salida' && wk) { if (ob) brk += m - bS; net += m - sS; wk = false; ob = false; }
+    }
+    net = net - brk;
+    if (net > 0) {
+      h += `<div style="margin-top:8px;font-size:13px;color:var(--text-dim)">Neto: <strong style="color:var(--text)">${m2sh(net)}</strong> · Pausas: <strong style="color:var(--text)">${m2sh(brk)}</strong></div>`;
+    }
+  }
+
+  h += '</div>';
+  detailDiv.innerHTML = h;
 }
 
 // ─── Trips (multi-user) ───
@@ -389,7 +646,6 @@ async function renderMap() {
         return;
       }
 
-      // Create cluster group with custom styling
       clusterGroup = L.markerClusterGroup({
         maxClusterRadius: 50,
         spiderfyOnMaxZoom: true,
@@ -398,75 +654,35 @@ async function renderMap() {
         iconCreateFunction: function(cluster) {
           const count = cluster.getChildCount();
           const children = cluster.getAllChildMarkers();
-
-          // Count entry types in cluster
           const types = {};
-          children.forEach(m => {
-            const t = m.options.entryType || 'entrada';
-            types[t] = (types[t] || 0) + 1;
-          });
-
-          // Dominant color based on most common type
-          let dominant = 'entrada';
-          let maxCount = 0;
-          for (const [t, c] of Object.entries(types)) {
-            if (c > maxCount) { maxCount = c; dominant = t; }
-          }
+          children.forEach(m => { const t = m.options.entryType || 'entrada'; types[t] = (types[t] || 0) + 1; });
+          let dominant = 'entrada', maxCount = 0;
+          for (const [t, c] of Object.entries(types)) { if (c > maxCount) { maxCount = c; dominant = t; } }
           const bg = colorMap[dominant] || '#999';
-
-          let size, fontSize;
-          if (count < 10) { size = 36; fontSize = 13; }
-          else if (count < 50) { size = 42; fontSize = 14; }
-          else { size = 50; fontSize = 15; }
-
+          let size = count < 10 ? 36 : count < 50 ? 42 : 50;
+          let fontSize = count < 10 ? 13 : count < 50 ? 14 : 15;
           return L.divIcon({
-            html: `<div style="
-              width:${size}px;height:${size}px;border-radius:50%;
-              background:${bg};color:#fff;
-              display:flex;align-items:center;justify-content:center;
-              font-weight:700;font-size:${fontSize}px;
-              border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);
-              font-family:system-ui,-apple-system,sans-serif;
-            ">${count}</div>`,
-            className: 'geo-cluster',
-            iconSize: [size, size],
-            iconAnchor: [size / 2, size / 2]
+            html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${bg};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${fontSize}px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:system-ui">${count}</div>`,
+            className: 'geo-cluster', iconSize: [size, size], iconAnchor: [size / 2, size / 2]
           });
         }
       });
 
       const bounds = [];
-
-      // Group by location (rounded to ~100m grid) for summary
       const locationGroups = {};
 
       for (const e of entries) {
         if (!e.latitude || !e.longitude) continue;
-
-        // Add marker to cluster
         const color = colorMap[e.type] || '#999';
-        const marker = L.marker([e.latitude, e.longitude], {
-          icon: makeIcon(color),
-          entryType: e.type
-        });
+        const marker = L.marker([e.latitude, e.longitude], { icon: makeIcon(color), entryType: e.type });
         const isManual = e.is_manual ? ' <span style="color:#ff3b30;font-weight:700">[MANUAL]</span>' : '';
         const modified = e.modified_at ? `<br><small>Editado: ${new Date(e.modified_at).toLocaleString('es-ES')}</small>` : '';
-        marker.bindPopup(`
-          <div style="font-size:13px;line-height:1.5">
-            <strong>${e.user_name}</strong><br>
-            ${fmtDD(e.entry_date.slice(0, 10))} ${e.time.slice(0, 5)}<br>
-            ${TIPOS[e.type] || e.type}${isManual}${modified}<br>
-            <small style="color:#8e8e93">Precisión: ${Math.round(e.accuracy || 0)}m</small>
-          </div>
-        `);
+        marker.bindPopup(`<div style="font-size:13px;line-height:1.5"><strong>${e.user_name}</strong><br>${fmtDD(e.entry_date.slice(0, 10))} ${e.time.slice(0, 5)}<br>${TIPOS[e.type] || e.type}${isManual}${modified}<br><small style="color:#8e8e93">Precisión: ${Math.round(e.accuracy || 0)}m</small></div>`);
         clusterGroup.addLayer(marker);
         bounds.push([e.latitude, e.longitude]);
 
-        // Group by ~200m grid for location summary
         const gridKey = (Math.round(e.latitude / 0.002) * 0.002).toFixed(4) + ',' + (Math.round(e.longitude / 0.002) * 0.002).toFixed(4);
-        if (!locationGroups[gridKey]) {
-          locationGroups[gridKey] = { lat: e.latitude, lng: e.longitude, entries: [], users: new Set(), dates: new Set() };
-        }
+        if (!locationGroups[gridKey]) locationGroups[gridKey] = { lat: e.latitude, lng: e.longitude, entries: [], users: new Set(), dates: new Set() };
         locationGroups[gridKey].entries.push(e);
         locationGroups[gridKey].users.add(e.user_name);
         locationGroups[gridKey].dates.add(e.entry_date.slice(0, 10));
@@ -475,7 +691,6 @@ async function renderMap() {
       map.addLayer(clusterGroup);
       if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
 
-      // Location summary cards
       const sortedLocations = Object.values(locationGroups).sort((a, b) => b.entries.length - a.entries.length);
       let sumH = `<h3 style="font-size:14px;margin-bottom:10px">Zonas de fichaje (${sortedLocations.length})</h3>`;
       for (const loc of sortedLocations) {
@@ -484,41 +699,21 @@ async function renderMap() {
         const typeTags = Object.entries(typeCounts).map(([t, c]) =>
           `<span style="display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;background:${colorMap[t]}22;color:${colorMap[t]};margin-right:4px">${TIPOS[t] || t}: ${c}</span>`
         ).join('');
-        const userList = [...loc.users].join(', ');
-        sumH += `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
-          <div style="display:flex;justify-content:space-between;align-items:baseline">
-            <span style="font-weight:700;font-size:13px">${loc.entries.length} fichajes</span>
-            <span style="font-size:11px;color:var(--text-dim)">${loc.dates.size} días · ${loc.users.size} usuario${loc.users.size > 1 ? 's' : ''}</span>
-          </div>
-          <div style="margin-top:4px">${typeTags}</div>
-          <div style="font-size:11px;color:var(--text-dim);margin-top:3px">👤 ${userList}</div>
-        </div>`;
+        sumH += `<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:700;font-size:13px">${loc.entries.length} fichajes</span><span style="font-size:11px;color:var(--text-dim)">${loc.dates.size} días · ${loc.users.size} usuario${loc.users.size > 1 ? 's' : ''}</span></div><div style="margin-top:4px">${typeTags}</div><div style="font-size:11px;color:var(--text-dim);margin-top:3px">👤 ${[...loc.users].join(', ')}</div></div>`;
       }
       summaryDiv.innerHTML = sumH;
 
-      // Detailed list grouped by date
       const grouped = {};
-      for (const e of entries) {
-        const key = e.entry_date.slice(0, 10);
-        if (!grouped[key]) grouped[key] = [];
-        grouped[key].push(e);
-      }
-
+      for (const e of entries) { const key = e.entry_date.slice(0, 10); if (!grouped[key]) grouped[key] = []; grouped[key].push(e); }
       let listH = `<h3 style="font-size:14px;margin-bottom:10px">Detalle por fecha (${entries.length} fichajes)</h3>`;
-      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
-      for (const date of sortedDates) {
+      for (const date of Object.keys(grouped).sort((a, b) => b.localeCompare(a))) {
         const dayEntries = grouped[date];
         listH += `<div style="font-size:12px;font-weight:700;color:var(--text-dim);margin-top:10px;margin-bottom:4px">${fmtDD(date)} — ${dayEntries.length} fichaje${dayEntries.length > 1 ? 's' : ''}</div>`;
         for (const e of dayEntries) {
           const isManual = e.is_manual ? ' <span style="color:var(--danger);font-size:10px;font-weight:700">[MANUAL]</span>' : '';
           const modified = e.modified_at ? ` <span style="color:var(--text-dim);font-size:10px">· editado</span>` : '';
           const color = colorMap[e.type] || '#999';
-          listH += `<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px">
-            <span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></span>
-            <span style="font-family:var(--mono);font-weight:600;min-width:40px">${e.time.slice(0, 5)}</span>
-            <span>${TIPOS[e.type] || e.type}</span>
-            <span style="color:var(--text-dim);font-size:11px;margin-left:auto">${e.user_name}${isManual}${modified}</span>
-          </div>`;
+          listH += `<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></span><span style="font-family:var(--mono);font-weight:600;min-width:40px">${e.time.slice(0, 5)}</span><span>${TIPOS[e.type] || e.type}</span><span style="color:var(--text-dim);font-size:11px;margin-left:auto">${e.user_name}${isManual}${modified}</span></div>`;
         }
       }
       entriesDiv.innerHTML = listH;
@@ -549,7 +744,6 @@ async function renderImport() {
       <h3>Importar datos JSON (formato anterior)</h3>
       <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px;line-height:1.5">
         Selecciona el usuario al que importar los datos y el archivo JSON exportado de la versión anterior de VolpakTime.
-        Se importarán los fichajes, días especiales y la jornada laboral.
       </p>
       <div class="fg"><label>Usuario destino</label><select id="import-user">${userOpts}</select></div>
       <div class="fg" style="margin-top:12px">

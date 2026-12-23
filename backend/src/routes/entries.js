@@ -58,7 +58,7 @@ router.get(
       sql += ` AND entry_date <= $${params.length}`;
     }
 
-    sql += ' ORDER BY entry_date, time';
+    sql += ' ORDER BY entry_date, time, created_at';
     const { rows } = await pool.query(sql, params);
     res.json(rows);
   }
@@ -68,7 +68,7 @@ router.get('/today', async (req, res) => {
   const { rows } = await pool.query(
     `SELECT * FROM time_entries
      WHERE user_id = $1 AND entry_date = CURRENT_DATE
-     ORDER BY time`,
+     ORDER BY time, created_at`,
     [req.user.id]
   );
   res.json(rows);

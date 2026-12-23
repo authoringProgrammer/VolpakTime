@@ -289,5 +289,19 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px c
 .form-card .btn-submit:active{background:var(--primary-dark);transform:scale(.98)}
 .form-card .btn-submit:disabled{opacity:.4}
 
+/* ─── Admin banner ─── */
+.admin-banner{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--primary-soft);border:2px solid var(--primary);border-radius:var(--radius-sm);margin-bottom:14px;font-size:13px;font-weight:500;color:var(--primary)}
+.admin-banner strong{font-weight:800}
+
+/* ─── Admin calendar special day classes ─── */
+.cal-cell.sp-vac{background:var(--vac-soft)}.cal-cell.sp-vac{color:var(--vac)}
+.cal-cell.sp-fest{background:var(--fest-soft)}.cal-cell.sp-fest{color:var(--fest)}
+.cal-cell.sp-viaje{background:rgba(10,132,255,.08)}.cal-cell.sp-viaje{color:var(--lugar-viaje)}
+.cal-cell.sp-baja{background:var(--baja-soft)}.cal-cell.sp-baja{color:var(--baja)}
+.cal-cell.weekend{opacity:.3}
+.cal-dot{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.sp-tag-vacaciones{color:var(--vac);font-weight:700}.sp-tag-festivo{color:var(--fest);font-weight:700}
+.sp-tag-viaje{color:var(--lugar-viaje);font-weight:700}.sp-tag-baja{color:var(--baja);font-weight:700}
+
 /* ─── Day detail panel ─── */
 .day-detail{background:var(--surface);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
