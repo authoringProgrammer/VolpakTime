@@ -264,13 +264,12 @@ async function renderUserCalendar() {
 
   let calH = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <button class="cal-nav" id="cal-prev">‹</button>
+      <button id="cal-prev" style="background:none;border:none;font-size:24px;cursor:pointer;color:var(--text);padding:8px 12px">‹</button>
       <span style="font-weight:700;font-size:15px">${mi.label}</span>
-      <button class="cal-nav" id="cal-next">›</button>
+      <button id="cal-next" style="background:none;border:none;font-size:24px;cursor:pointer;color:var(--text);padding:8px 12px">›</button>
     </div>
-    <div class="cal-grid">
-      <div class="cal-head">Lu</div><div class="cal-head">Ma</div><div class="cal-head">Mi</div>
-      <div class="cal-head">Ju</div><div class="cal-head">Vi</div><div class="cal-head">Sa</div><div class="cal-head">Do</div>`;
+    <div class="cal-head"><div>Lu</div><div>Ma</div><div>Mi</div><div>Ju</div><div>Vi</div><div>Sa</div><div>Do</div></div>
+    <div class="cal-grid" id="admin-cal-grid">`;
 
   for (let i = 0; i < startPad; i++) calH += '<div class="cal-cell empty"></div>';
 
@@ -285,15 +284,16 @@ async function renderUserCalendar() {
     let cls = 'cal-cell';
     if (isToday) cls += ' today';
     if (sp) {
-      if (sp.type === 'vacaciones') cls += ' sp-vac';
-      else if (sp.type === 'festivo') cls += ' sp-fest';
-      else if (sp.type === 'viaje') cls += ' sp-viaje';
-      else if (sp.type === 'baja') cls += ' sp-baja';
+      const t = sp.type;
+      if (t === 'vacaciones') cls += ' vac';
+      else if (t === 'festivo') cls += ' fest';
+      else if (t === 'viaje') cls += ' viaje-day';
+      else if (t === 'baja') cls += ' baja';
     }
-    if (isWE && !sp) cls += ' weekend';
+    if (isWE && !sp) cls += ' wknd';
 
     const dotH = dayEnts.length ? '<span class="cal-dot"></span>' : '';
-    calH += `<div class="${cls}" data-cal-date="${date}">${d.getDate()}${dotH}</div>`;
+    calH += `<div class="${cls}" data-cal-date="${date}"><span class="dn">${d.getDate()}</span>${dotH}</div>`;
   }
 
   calH += '</div>';
@@ -329,9 +329,14 @@ async function renderUserCalendar() {
   document.getElementById('cal-prev').onclick = () => { viewMonthOff--; renderUserCalendar(); };
   document.getElementById('cal-next').onclick = () => { viewMonthOff++; renderUserCalendar(); };
 
-  // Bind calendar cells
-  cont.querySelectorAll('[data-cal-date]').forEach(cell => {
-    cell.onclick = () => renderDayDetail(cell.dataset.calDate, entMap, spMap);
+  // Bind calendar cells via event delegation
+  const calGrid = document.getElementById('admin-cal-grid');
+  calGrid.addEventListener('click', (e) => {
+    const cell = e.target.closest('[data-cal-date]');
+    if (!cell) return;
+    calGrid.querySelectorAll('.cal-cell.sel').forEach(c => c.classList.remove('sel'));
+    cell.classList.add('sel');
+    renderDayDetail(cell.dataset.calDate, entMap, spMap);
   });
 
   // Bind special days actions
@@ -371,11 +376,16 @@ async function renderUserCalendar() {
 
 function renderDayDetail(date, entMap, spMap) {
   const detailDiv = document.getElementById('admin-day-detail');
-  const dayEnts = (entMap[date] || []).sort((a, b) => a.time.localeCompare(b.time) || (a.created_at || '').localeCompare(b.created_at || ''));
+  if (!detailDiv) return;
+  const dayEnts = (entMap[date] || []).slice().sort((a, b) => {
+    const ta = a.time || '', tb = b.time || '';
+    return ta.localeCompare(tb) || (a.created_at || '').localeCompare(b.created_at || '');
+  });
   const sp = spMap[date];
+  const spLabel = sp ? ` — <span class="sp-tag-${sp.type}">${sp.type}</span>` : '';
 
   let h = `<div class="form-card" style="margin-top:14px">
-    <h3 style="font-size:14px;margin-bottom:8px">${fmtDD(date)}${sp ? ` — <span class="sp-tag-${sp.type}">${sp.type}</span>` : ''}</h3>`;
+    <h3 style="font-size:14px;margin-bottom:8px">${fmtDD(date)}${spLabel}</h3>`;
 
   if (!dayEnts.length) {
     h += '<div class="log-empty" style="padding:8px 0">Sin fichajes este día</div>';
@@ -383,21 +393,26 @@ function renderDayDetail(date, entMap, spMap) {
     const colorMap = { entrada: '#16a34a', salida: '#6b7280', pausa: '#d97706', vuelta: '#2563eb', trayecto_inicio: '#0284c7', trayecto_fin: '#0284c7' };
     for (const e of dayEnts) {
       const color = colorMap[e.type] || '#999';
-      const lugarTag = (e.work_mode && LUGARES[e.work_mode]) ? `<span style="font-size:11px;color:var(--text-dim)"> · ${LUGARES[e.work_mode].icon} ${LUGARES[e.work_mode].label}</span>` : '';
+      const lugar = e.work_mode && LUGARES[e.work_mode];
+      const lugarTag = lugar ? `<span style="font-size:11px;color:var(--text-dim)"> · ${lugar.icon} ${lugar.label}</span>` : '';
       const manualTag = e.is_manual ? ' <span style="color:var(--danger);font-size:10px;font-weight:700">MANUAL</span>' : '';
       const modTag = e.modified_at ? ` <span style="color:var(--text-dim);font-size:10px">· editado ${new Date(e.modified_at).toLocaleString('es-ES')}</span>` : '';
-      const geoTag = (e.latitude && e.longitude) ? `<span style="font-size:10px;color:var(--text-dim)"> · 📍 ${e.latitude.toFixed(4)}, ${e.longitude.toFixed(4)}</span>` : '';
+      const lat = e.latitude != null ? Number(e.latitude) : null;
+      const lng = e.longitude != null ? Number(e.longitude) : null;
+      const geoTag = (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) ? `<span style="font-size:10px;color:var(--text-dim)"> · 📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}</span>` : '';
+      const timeStr = (e.time || '--:--').slice(0, 5);
       h += `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
         <span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></span>
-        <span style="font-family:var(--mono);font-weight:600;min-width:40px">${e.time.slice(0, 5)}</span>
-        <span style="flex:1">${TIPOS[e.type] || e.type}${lugarTag}${manualTag}${modTag}${geoTag}</span>
+        <span style="font-family:var(--mono);font-weight:600;min-width:40px">${timeStr}</span>
+        <span style="flex:1">${TIPOS[e.type] || e.type || '?'}${lugarTag}${manualTag}${modTag}${geoTag}</span>
       </div>`;
     }
 
-    // Simple stats
     let net = 0, brk = 0, sS = null, bS = null, wk = false, ob = false;
     for (const e of dayEnts) {
-      const m = parseInt(e.time.split(':')[0]) * 60 + parseInt(e.time.split(':')[1]);
+      if (!e.time) continue;
+      const parts = e.time.split(':');
+      const m = parseInt(parts[0] || 0) * 60 + parseInt(parts[1] || 0);
       if (e.type === 'entrada') { sS = m; wk = true; ob = false; }
       else if (e.type === 'pausa' && wk) { bS = m; ob = true; }
       else if (e.type === 'vuelta' && ob) { brk += m - bS; ob = false; }
@@ -411,6 +426,7 @@ function renderDayDetail(date, entMap, spMap) {
 
   h += '</div>';
   detailDiv.innerHTML = h;
+  detailDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // ─── Trips (multi-user) ───
