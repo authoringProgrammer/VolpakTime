@@ -96,7 +96,18 @@ export function renderFichar() {
       </div>
     </div>`;
 
-  el.innerHTML = `<div class="status-card ${inf.cls}"><div class="badge"><span class="dot"></span>${inf.label}</div><div class="big-time" id="live-time">${elapsed}</div><div class="sub-time">${inf.sub}</div>${lugarLine}${tgtH}</div><div class="actions">${btns}</div><div class="section-label">Registros de hoy</div><div class="log">${logH}</div>${stH}${manualH}`;
+  el.innerHTML = `<div class="fichar-desktop">
+    <div class="fichar-left">
+      <div class="status-card ${inf.cls}"><div class="badge"><span class="dot"></span>${inf.label}</div><div class="big-time" id="live-time">${elapsed}</div><div class="sub-time">${inf.sub}</div>${lugarLine}${tgtH}</div>
+      <div class="actions">${btns}</div>
+      ${stH}
+    </div>
+    <div class="fichar-right">
+      <div class="section-label">Registros de hoy</div>
+      <div class="log">${logH}</div>
+      ${manualH}
+    </div>
+  </div>`;
 
   // Bind events
   const entradaBtn = el.querySelector('#btn-entrada');

@@ -20,9 +20,9 @@ export async function renderCal() {
   const fd = parseD(info.dates[0]).getDay();
   const sp = (fd === 0) ? 6 : fd - 1;
 
-  let h = `<div class="cal-nav"><button class="arrow" data-dir="-1">‹</button><span class="plabel">${info.label}</span><button class="arrow" data-dir="1">›</button></div>`;
-  h += '<div class="cal-card"><div class="cal-head"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal-grid">';
-  for (let i = 0; i < sp; i++) h += '<div class="cal-cell empty"></div>';
+  let calH = `<div class="cal-nav"><button class="arrow" data-dir="-1">‹</button><span class="plabel">${info.label}</span><button class="arrow" data-dir="1">›</button></div>`;
+  calH += '<div class="cal-card"><div class="cal-head"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal-grid">';
+  for (let i = 0; i < sp; i++) calH += '<div class="cal-cell empty"></div>';
 
   for (const date of info.dates) {
     const d = parseD(date), dow = d.getDay(), spc = state.specialDays[date];
@@ -50,14 +50,14 @@ export async function renderCal() {
       lugarDot = `<span class="lugar-dot" style="background:${colors[dl] || ''}"></span>`;
     }
 
-    h += `<div class="${cls.join(' ')}" data-date="${date}">${lugarDot}<span class="dn">${d.getDate()}</span>${sub ? '<span class="dh">' + sub + '</span>' : ''}</div>`;
+    calH += `<div class="${cls.join(' ')}" data-date="${date}">${lugarDot}<span class="dn">${d.getDate()}</span>${sub ? '<span class="dh">' + sub + '</span>' : ''}</div>`;
   }
-  h += '</div></div>';
+  calH += '</div></div>';
+  calH += '<div class="lugar-legend"><span><span class="ldot" style="background:var(--lugar-volpak)"></span>Volpak</span><span><span class="ldot" style="background:var(--lugar-tele)"></span>Teletrabajo</span><span><span class="ldot" style="background:var(--lugar-viaje)"></span>Viaje</span></div>';
 
-  h += '<div class="lugar-legend"><span><span class="ldot" style="background:var(--lugar-volpak)"></span>Volpak</span><span><span class="ldot" style="background:var(--lugar-tele)"></span>Teletrabajo</span><span><span class="ldot" style="background:var(--lugar-viaje)"></span>Viaje</span></div>';
+  const detailH = _calSel ? renderDetail(_calSel) : '<div class="day-detail" style="text-align:center;color:var(--text-muted);padding:40px 16px;font-size:14px">Selecciona un día del calendario</div>';
 
-  if (_calSel) h += renderDetail(_calSel);
-  el.innerHTML = h;
+  el.innerHTML = `<div class="cal-desktop"><div class="cal-left">${calH}</div><div class="cal-right">${detailH}</div></div>`;
 
   // Bind calendar navigation
   el.querySelectorAll('.arrow[data-dir]').forEach(btn => {

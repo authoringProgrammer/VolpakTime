@@ -19,7 +19,7 @@ const viewRenderers = {
 
 function switchTab(tab) {
   state.currentTab = tab;
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tabs button[data-tab], .sidebar button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const el = document.getElementById('v-' + tab);
   if (el) el.classList.add('active');
@@ -33,33 +33,58 @@ function switchTab(tab) {
 
 function renderAppShell() {
   const isAdmin = state.user?.role === 'admin';
+  const userName = state.user?.name || '';
+  const userEmail = state.user?.email || '';
+  const userInitial = userName.charAt(0).toUpperCase();
+
   document.getElementById('app').innerHTML = `
     <header>
       <img src="img/volpak-header.svg" alt="Volpak" class="header-logo">
-      <button class="header-btn logout-btn" id="btn-logout" title="Cerrar sesión">⏻</button>
+      <button class="header-btn logout-btn" id="btn-logout-mobile" title="Cerrar sesión">⏻</button>
     </header>
+    <nav class="sidebar">
+      <div class="sidebar-brand">
+        <img src="img/volpak-header.svg" alt="Volpak" class="sidebar-logo">
+        <span class="sidebar-title">VolpakTime</span>
+      </div>
+      <div class="sidebar-nav">
+        <button data-tab="fichar"><span class="ico">⏱</span><span class="tab-label">Fichar</span></button>
+        <button data-tab="cal"><span class="ico">📅</span><span class="tab-label">Calendario</span></button>
+        <button data-tab="resumen"><span class="ico">📊</span><span class="tab-label">Resumen</span></button>
+        ${isAdmin ? '<button data-tab="admin"><span class="ico">👤</span><span class="tab-label">Admin</span></button>' : ''}
+      </div>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">${userInitial}</div>
+          <div class="sidebar-user-info"><div class="sidebar-user-name">${userName}</div><div class="sidebar-user-email">${userEmail}</div></div>
+        </div>
+        <button class="sidebar-logout-btn" id="btn-logout-desktop">⏻ Cerrar sesión</button>
+      </div>
+    </nav>
+    <nav class="tabs">
+      <button data-tab="fichar"><span class="ico">⏱</span><span class="tab-label">Fichar</span></button>
+      <button data-tab="cal"><span class="ico">📅</span><span class="tab-label">Calendario</span></button>
+      <button data-tab="resumen"><span class="ico">📊</span><span class="tab-label">Resumen</span></button>
+      ${isAdmin ? '<button data-tab="admin"><span class="ico">👤</span><span class="tab-label">Admin</span></button>' : ''}
+    </nav>
     <main>
       <section id="v-fichar" class="view"></section>
       <section id="v-cal" class="view"></section>
       <section id="v-resumen" class="view"></section>
       ${isAdmin ? '<section id="v-admin" class="view"></section>' : ''}
-    </main>
-    <nav class="tabs">
-      <button data-tab="fichar"><span class="ico">⏱</span>Fichar</button>
-      <button data-tab="cal"><span class="ico">📅</span>Calendario</button>
-      <button data-tab="resumen"><span class="ico">📊</span>Resumen</button>
-      ${isAdmin ? '<button data-tab="admin"><span class="ico">👤</span>Admin</button>' : ''}
-    </nav>`;
+    </main>`;
 
-  document.getElementById('btn-logout').onclick = async () => {
+  const doLogout = async () => {
     const ok = await confirmDlg('¿Cerrar sesión?', 'Cerrar sesión', 'dlg-danger');
     if (!ok) return;
     await apiLogout();
     state.user = null;
     init();
   };
+  document.getElementById('btn-logout-mobile').onclick = doLogout;
+  document.getElementById('btn-logout-desktop').onclick = doLogout;
 
-  document.querySelectorAll('.tabs button').forEach(b => {
+  document.querySelectorAll('.sidebar button[data-tab], .tabs button[data-tab]').forEach(b => {
     b.addEventListener('click', () => switchTab(b.dataset.tab));
   });
 

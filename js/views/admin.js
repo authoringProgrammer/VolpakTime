@@ -73,7 +73,7 @@ async function renderDashboard() {
   const cont = document.getElementById('admin-content');
   try {
     const data = await api('/admin/dashboard');
-    let h = '<div class="section-label">Estado de hoy</div><div class="admin-card">';
+    let h = '<div class="section-label">Estado de hoy</div><div class="admin-desktop-grid">';
     for (const u of data) {
       const ents = u.today_entries || [];
       let statusTxt = 'Sin fichar', dotColor = 'var(--idle)';
@@ -84,10 +84,12 @@ async function renderDashboard() {
         else if (last.type === 'trayecto_inicio') { statusTxt = 'En trayecto'; dotColor = 'var(--lugar-viaje)'; }
         else if (last.type === 'salida') { statusTxt = 'Finalizado'; dotColor = 'var(--done)'; }
       }
-      h += `<div class="user-row" data-view-user="${u.id}" style="cursor:pointer">
-        <div class="user-avatar">${u.name.charAt(0).toUpperCase()}</div>
-        <div class="user-info"><div class="user-name">${u.name}</div><div class="user-email">${u.email}</div></div>
-        <div class="dash-status"><span class="user-status-dot" style="background:${dotColor};display:inline-block;vertical-align:middle;margin-right:4px"></span>${statusTxt}</div>
+      h += `<div class="admin-card" data-view-user="${u.id}" style="cursor:pointer;margin-bottom:0">
+        <div class="user-row" style="border-bottom:none;padding:4px 0">
+          <div class="user-avatar">${u.name.charAt(0).toUpperCase()}</div>
+          <div class="user-info"><div class="user-name">${u.name}</div><div class="user-email">${u.email}</div></div>
+          <div class="dash-status"><span class="user-status-dot" style="background:${dotColor};display:inline-block;vertical-align:middle;margin-right:4px"></span>${statusTxt}</div>
+        </div>
       </div>`;
     }
     cont.innerHTML = h + '</div>';
@@ -262,13 +264,14 @@ async function renderUserCalendar() {
   const firstDow = parseD(mi.dates[0]).getDay();
   const startPad = firstDow === 0 ? 6 : firstDow - 1;
 
-  let calH = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <button id="cal-prev" style="background:none;border:none;font-size:24px;cursor:pointer;color:var(--text);padding:8px 12px">‹</button>
-      <span style="font-weight:700;font-size:15px">${mi.label}</span>
-      <button id="cal-next" style="background:none;border:none;font-size:24px;cursor:pointer;color:var(--text);padding:8px 12px">›</button>
+  let calH = '<div class="admin-cal-desktop"><div class="admin-cal-left">';
+  calH += `
+    <div class="cal-nav">
+      <button class="arrow" id="cal-prev">‹</button>
+      <span class="plabel">${mi.label}</span>
+      <button class="arrow" id="cal-next">›</button>
     </div>
-    <div class="cal-head"><div>Lu</div><div>Ma</div><div>Mi</div><div>Ju</div><div>Vi</div><div>Sa</div><div>Do</div></div>
+    <div class="cal-card"><div class="cal-head"><div>Lu</div><div>Ma</div><div>Mi</div><div>Ju</div><div>Vi</div><div>Sa</div><div>Do</div></div>
     <div class="cal-grid" id="admin-cal-grid">`;
 
   for (let i = 0; i < startPad; i++) calH += '<div class="cal-cell empty"></div>';
@@ -296,7 +299,9 @@ async function renderUserCalendar() {
     calH += `<div class="${cls}" data-cal-date="${date}"><span class="dn">${d.getDate()}</span>${dotH}</div>`;
   }
 
-  calH += '</div>';
+  calH += '</div></div>';
+
+  calH += '</div><div class="admin-cal-right">';
 
   // Special days management
   calH += `
@@ -322,6 +327,7 @@ async function renderUserCalendar() {
 
   // Day detail panel
   calH += '<div id="admin-day-detail"></div>';
+  calH += '</div></div>';
 
   cont.innerHTML = calH;
 

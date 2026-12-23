@@ -61,14 +61,16 @@ export async function renderRes() {
 
   const diff = act - exp, avg = wd > 0 ? Math.round(act / wd) : 0;
 
-  h += `<div class="balance-card"><div class="bv ${balC(diff)}">${fmtBal(diff)}</div><div class="bl">Balance del período</div></div>`;
-
-  h += `<div class="sum-stats">
-    <div class="st"><div class="sv">${m2sh(act)}</div><div class="sl">Trabajadas</div></div>
-    <div class="st"><div class="sv">${m2sh(exp)}</div><div class="sl">Objetivo</div></div>
-    <div class="st"><div class="sv">${wd}</div><div class="sl">Días</div></div>
-    <div class="st"><div class="sv">${m2sh(avg)}</div><div class="sl">Media</div></div>
-  </div>`;
+  h += `<div class="res-desktop"><div class="res-top">
+    <div class="balance-card"><div class="bv ${balC(diff)}">${fmtBal(diff)}</div><div class="bl">Balance del período</div></div>
+    <div class="sum-stats" style="margin-bottom:0">
+      <div class="st"><div class="sv">${m2sh(act)}</div><div class="sl">Trabajadas</div></div>
+      <div class="st"><div class="sv">${m2sh(exp)}</div><div class="sl">Objetivo</div></div>
+      <div class="st"><div class="sv">${wd}</div><div class="sl">Días</div></div>
+      <div class="st"><div class="sv">${m2sh(avg)}</div><div class="sl">Media</div></div>
+    </div>
+  </div></div>`;
+  h += '<div class="res-desktop">';
 
   if (totalTray > 0) {
     h += `<div class="sum-stats">
@@ -103,7 +105,7 @@ export async function renderRes() {
     const vt = r.net > 0 ? m2sh(r.net) : '--';
     const tl = tPct > 0 ? `<div class="chart-target" style="left:${tPct}%"></div>` : '';
     return `<div class="chart-row ${cls}"><span class="chart-label">${r.lbl}</span><div class="chart-bar-wrap">${tl}<div class="chart-bar ${bc}" style="width:${pct}%"></div></div><span class="chart-val">${vt}</span></div>`;
-  }).join('') + '</div>';
+  }).join('') + '</div></div>';
 
   el.innerHTML = h;
 
