@@ -21,8 +21,8 @@ export function nowHMS() { const n = new Date(); return pad(n.getHours()) + ':' 
 export function t2m(s) { if (!s) return 0; const p = s.split(':'); return (+p[0]) * 60 + (+p[1]); }
 export function m2s(m) { if (m <= 0) return '0h 00m'; return Math.floor(m / 60) + 'h ' + pad(Math.floor(m) % 60) + 'm'; }
 export function m2ss(m) { if (m <= 0) return '0h 00m 00s'; const totalSec = Math.round(m * 60); const h = Math.floor(totalSec / 3600); const min = Math.floor((totalSec % 3600) / 60); const s = totalSec % 60; return h + 'h ' + pad(min) + 'm ' + pad(s) + 's'; }
-export function m2sh(m) { if (m <= 0) return '0:00'; return Math.floor(m / 60) + ':' + pad(m % 60); }
-export function fmtBal(d) { if (d === 0) return '±0h 00m'; const s = d > 0 ? '+' : '-', a = Math.abs(d); return s + Math.floor(a / 60) + 'h ' + pad(a % 60) + 'm'; }
+export function m2sh(m) { m = Math.round(m); if (m <= 0) return '0:00'; return Math.floor(m / 60) + ':' + pad(m % 60); }
+export function fmtBal(d) { d = Math.round(d); if (d === 0) return '±0h 00m'; const s = d > 0 ? '+' : '-', a = Math.abs(d); return s + Math.floor(a / 60) + 'h ' + pad(a % 60) + 'm'; }
 export function balC(d) { return d > 0 ? 'bal-pos' : d < 0 ? 'bal-neg' : 'bal-zero'; }
 export function fmtDD(s) { const d = parseD(s); return DIAS[d.getDay()] + ', ' + d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3); }
 export function fmtDS(s) { const d = parseD(s); return d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3); }
