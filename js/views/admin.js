@@ -609,7 +609,7 @@ async function renderMap() {
         <button class="btn-add" id="map-filter">Filtrar</button>
       </div>
     </div>
-    <div id="map-container" style="height:400px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;background:var(--surface)"></div>
+    <div id="map-container" style="height:min(400px,50vh);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;background:var(--surface)"></div>
     <div id="map-summary" class="admin-card" style="margin-bottom:14px"></div>
     <div id="map-entries" class="admin-card"></div>`;
 
