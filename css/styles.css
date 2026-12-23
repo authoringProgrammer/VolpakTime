@@ -49,8 +49,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text'
 /* ─── Layout ─── */
 #app{display:flex;flex-direction:column;height:100%;max-width:600px;margin:0 auto}
 @media(min-width:768px){#app{max-width:720px}}
-@media(min-width:1024px){#app{max-width:800px}}
-@media(min-width:1440px){#app{max-width:900px}}
+@media(min-width:1024px){#app{max-width:960px}}
+@media(min-width:1440px){#app{max-width:1200px}}
+@media(min-width:1920px){#app{max-width:1400px}}
 
 header{
   flex-shrink:0;height:56px;display:flex;align-items:center;justify-content:center;position:relative;
@@ -59,7 +60,7 @@ header{
   box-shadow:0 2px 12px rgba(200,16,46,.2);
   border-radius:0 0 var(--radius) var(--radius)
 }
-@media(min-width:1024px){header{height:60px}}
+@media(min-width:1024px){header{height:60px;border-radius:0 0 20px 20px}}
 .header-logo{height:28px;width:auto}
 .header-btn{position:absolute;top:0;bottom:0;display:flex;align-items:center;background:none;border:none;color:rgba(255,255,255,.75);font-size:18px;cursor:pointer;padding:8px;transition:color .15s var(--ease)}
 .header-btn:active{color:#fff}
@@ -71,8 +72,9 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px c
 
 .tabs{position:fixed;bottom:0;left:0;right:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--border);display:flex;max-width:600px;margin:0 auto;z-index:100;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
 @media(min-width:768px){.tabs{max-width:720px}}
-@media(min-width:1024px){.tabs{max-width:800px;border-radius:var(--radius) var(--radius) 0 0;border:1px solid var(--border);border-bottom:none}}
-@media(min-width:1440px){.tabs{max-width:900px}}
+@media(min-width:1024px){.tabs{max-width:960px;border-radius:var(--radius) var(--radius) 0 0;border:1px solid var(--border);border-bottom:none}}
+@media(min-width:1440px){.tabs{max-width:1200px}}
+@media(min-width:1920px){.tabs{max-width:1400px}}
 @supports(backdrop-filter:blur(20px)){.tabs{background:color-mix(in srgb,var(--surface) 85%,transparent)}}
 .tabs button{flex:1;height:var(--tab-h);border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-muted);font-size:10px;font-weight:600;cursor:pointer;transition:color .2s var(--ease);letter-spacing:.2px}
 .tabs button:hover{color:var(--text)}
